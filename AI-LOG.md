@@ -58,7 +58,8 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 - **Built:** a size menu in the toolbar. Only sizes from a fixed list are allowed, and the server checks that, because the value ends up in the page's styling.
 - **Checked:** one new test (18 in total), and in the browser.
 
-## 9. File endings instead of tags
+## 9. Tags only for uploaded files
 
 - **Rejected:** Claude had put a "TeamDocs" tag on every document that was written in the app. I had to ask what it means, so it would have confused others too. I had it removed.
-- **Now:** uploaded documents show their ending directly after the name, such as "meeting-notes.md", in the lists, the document, the browser tab and all windows.
+- **Tried and changed back:** the ending directly after the name, such as "meeting-notes.md". After that I preferred the small tag.
+- **Now:** uploaded documents show MD, TXT or DOCX as a tag. Documents written in the app show nothing.

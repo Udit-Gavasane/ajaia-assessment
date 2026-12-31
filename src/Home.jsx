@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPES } from '../shared/schema.js';
 import { createDocument, deleteDocument, importFile, listDocuments } from './api.js';
-import { Ask, Avatar, Extension, extensionOf, Logo, ROLE_LABEL, timeAgo } from './ui.jsx';
+import { Ask, Avatar, extensionOf, Logo, ROLE_LABEL, timeAgo, TypeTag } from './ui.jsx';
 
 export default function Home({ user, go, onSignOut, onSessionLost }) {
   const [lists, setLists] = useState(null);
@@ -67,7 +67,7 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
   const row = (doc) => (
     <li key={doc.id}>
       <a href={`/d/${doc.id}`} onClick={(e) => open(e, doc.id)}>
-        <span className="name"><strong>{doc.title}</strong><Extension of={doc} /></span>
+        <span className="name"><strong>{doc.title}</strong><TypeTag type={doc.fileType} /></span>
         <small>
           {doc.role !== 'owner' && `Owned by ${doc.ownerName} · `}
           {doc.changed ? 'Changed' : doc.fileType ? 'Uploaded' : 'Created'} {timeAgo(doc.updatedAt)}

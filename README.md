@@ -34,7 +34,7 @@ Open http://localhost:5180. Your data is kept in `data/pg`. Delete that folder t
 
 - **Write:** create, rename, edit and delete documents. Bold, italic, underline, strikethrough, three heading sizes, font size, bulleted and numbered lists, quotes, undo and redo. Everything saves itself.
 - **Upload:** a **.txt, .md or .docx file up to 2 MB** becomes a new document. Headings, lists, links, bold, italic and underline are kept. Pictures are left out, and tables become plain paragraphs. If you upload a file you already have, the app asks: replace it, keep both, or cancel. Files to try are in `samples/`.
-- **Share:** the owner gives a person "Can edit" or "View only", changes it or takes it away. "My documents" and "Shared with me" are separate lists. They show the file ending (.md, .txt, .docx) of uploaded documents and who made the last change.
+- **Share:** the owner gives a person "Can edit" or "View only", changes it or takes it away. "My documents" and "Shared with me" are separate lists. They show the file type (MD, TXT, DOCX) of uploaded documents and who made the last change.
 - **Work together:** changes by others appear within about five seconds. If two people change the same document at once, nothing is overwritten silently: the second person can keep their text as a copy or load the newest version.
 - **Download** a document as Markdown. Font sizes are left out, because Markdown has none.
 

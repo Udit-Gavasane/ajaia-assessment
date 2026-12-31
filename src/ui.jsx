@@ -24,9 +24,10 @@ export function timeAgo(date) {
   return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// The ending of an uploaded file, such as ".md". Documents written here have none.
+// Uploaded files show their type as a tag, such as "MD". Documents written here have none.
+// Where only plain text fits (browser tab, questions), the ending ".md" is used instead.
 export const extensionOf = (doc) => (doc.fileType ? `.${doc.fileType}` : '');
-export const Extension = ({ of }) => (of.fileType ? <span className="extension" title={`Made from a .${of.fileType} file`}>{extensionOf(of)}</span> : null);
+export const TypeTag = ({ type }) => (type ? <span className="type" title={`Made from a .${type} file`}>{type.toUpperCase()}</span> : null);
 
 // The app's own question window. onAnswer gets the value of the button, or null for Cancel and Escape.
 export function Ask({ title, children, choices, onAnswer }) {

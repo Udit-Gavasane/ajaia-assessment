@@ -74,13 +74,13 @@ input, select { padding: 8px 10px; background: var(--paper); border: 1px solid v
 .docs li:last-child { border-radius: 0 0 10px 10px; }
 .docs li:only-child { border-radius: 10px; }
 .docs a { flex: 1; min-width: 0; padding: 12px 16px; color: inherit; text-decoration: none; }
-.name { display: flex; }
-.extension { flex: none; color: var(--soft); }
+.name { display: flex; align-items: center; gap: 8px; }
+.type { flex: none; padding: 1px 7px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.02em; vertical-align: middle; color: var(--soft); border: 1px solid var(--line); border-radius: 5px; }
 .docs a strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .docs li:hover a strong { color: var(--accent); }
 
 .title-box { display: flex; align-items: center; flex: 1; min-width: 60px; }
-/* Where the browser can do it, the field is as wide as its text, so the ending follows directly. */
+/* Where the browser can do it, the field is as wide as its text, so the tag follows directly. */
 @supports (field-sizing: content) { .title-box .title { flex: 0 1 auto; padding-right: 2px; field-sizing: content; } }
 .title { flex: 1; min-width: 60px; padding: 6px 8px; font-size: 1.05rem; font-weight: 600; text-overflow: ellipsis; background: none; border-color: transparent; }
 .title:hover:not(:read-only) { border-color: var(--line); }

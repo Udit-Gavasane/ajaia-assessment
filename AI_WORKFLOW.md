@@ -18,7 +18,7 @@ I decided the scope, the hosting and what stays out. Claude planned, wrote the c
 - Claude proposed Neon as the database host. I chose Supabase with UptimeRobot instead.
 - I asked for a database check that keeps the database awake without giving away data. The result is an address that answers only "ok" or "not ok".
 
-- I tested the live app myself and sent back a list of issues. The result: a question when the same file is uploaded twice, the file ending after every name, our own list of people instead of the browser's default one, and "Uploaded" instead of "Changed" for a fresh file.
+- I tested the live app myself and sent back a list of issues. The result: a question when the same file is uploaded twice, the file type next to the name, our own list of people instead of the browser's default one, and "Uploaded" instead of "Changed" for a fresh file.
 - I asked whether every line should show who added it, "or too much for this assessment". We settled on showing who made the last change.
 - I asked for own accounts next to the demo people. Claude added that the list of people, open to everyone, must then show only the demo people and no real emails.
 

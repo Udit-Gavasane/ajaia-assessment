@@ -5,7 +5,7 @@ import { createDocument, openDocument, saveDocument } from './api.js';
 import { createAutosave } from './autosave.js';
 import ShareDialog from './ShareDialog.jsx';
 import Toolbar from './Toolbar.jsx';
-import { Ask, Avatar, Extension, extensionOf, ROLE_LABEL } from './ui.jsx';
+import { Ask, Avatar, extensionOf, ROLE_LABEL, TypeTag } from './ui.jsx';
 
 const CHECK_EVERY = 5000; // how often an open page asks for changes by others
 const STATE_LABEL = {
@@ -228,7 +228,7 @@ function OpenDocument({ first, user, go }) {
               editor.commands.focus();
             }}
           />
-          <Extension of={first} />
+          <TypeTag type={first.fileType} />
         </div>
         {lastBy.id !== user.id && <span className="state wide">Last change: {lastBy.name}</span>}
         {canEdit && <span className={`state ${save.state}`} role="status">{STATE_LABEL[save.state]}</span>}
