@@ -8,7 +8,7 @@
 
 ## Try it in two minutes
 
-No passwords: click a person to sign in.
+The demo people need no password: click one to sign in. You can also create your own account on the same page.
 
 1. Sign in as **Asha Patel** and open "Launch plan". Change something. It saves itself.
 2. Open the live app in a **private window** and sign in as **Ben Carter**. "Launch plan" is under "Shared with me", and Asha's change is there.
@@ -34,7 +34,7 @@ Demo users: asha@example.com, ben@example.com, chloe@example.com
 
 - **Working:** everything the task asks for: create, rename, edit, format, save and reopen, upload of .txt, .md and .docx, sharing with an owner, database, live deployment.
 - **Added from the optional list:** the roles "Can edit" and "View only", and download as Markdown.
-- **Added after my own test:** a question when a file is uploaded twice, file types in the lists, and who made the last change.
+- **Added after my own test:** a question when a file is uploaded twice, file types in the lists, who made the last change, and own accounts with a password.
 - **Partial:** working together. Changes by others appear within about five seconds, not letter by letter. If two people change a document at once, a message asks what to keep.
-- **Left out on purpose:** comments, version history, real passwords, pictures and tables.
-- **Next, with another 2 to 4 hours:** live typing together, version history, real sign-in, automatic browser tests.
+- **Left out on purpose:** comments, version history, email confirmation, "forgot password", pictures and tables.
+- **Next, with another 2 to 4 hours:** live typing together, version history, email confirmation, automatic browser tests.

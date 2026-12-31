@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { listUsers, share, unshare } from './api.js';
+import { listDemoPeople, share, unshare } from './api.js';
 import PersonField from './PersonField.jsx';
 import { Avatar, TypeTag } from './ui.jsx';
 
@@ -14,7 +14,7 @@ export default function ShareDialog({ doc, user, shares, onShares, onClose }) {
 
   useEffect(() => {
     dialog.current.showModal();
-    listUsers().then(setPeople, () => {}); // only suggestions, sharing works without them
+    listDemoPeople().then(setPeople, () => {}); // only suggestions, any other account works by email
   }, []);
 
   async function run(action) {

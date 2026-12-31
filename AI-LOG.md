@@ -43,3 +43,11 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 - **Kept small:** no merging of two files, and no author on every line. Both need a version history first.
 - **Wrong, and how it was found:** with the new file type the header no longer fit on a phone, and the list became too wide. A look at phone size showed it. The title now has its own line there.
 - **Checked:** two new tests (16 in total), and each change in the browser. The local database was updated without losing documents.
+
+## 7. Own accounts
+
+- **Asked:** "also what about create new user? with just simple username@example.com and password, so that anyone can create with their own or pick up the existing ones"
+- **Built:** a form on the sign-in page, passwords stored only as a slow hash, a limit for wrong passwords. The demo people keep their one-click sign-in.
+- **Thought of on the way:** until now the server listed all people for the sign-in page. With real accounts that would have shown their emails to everybody, so it now lists only the demo people.
+- **Checked:** one new test (17 in total), and in the browser: create, sign out, wrong password, sign in again.
+- **Left out:** email confirmation and "forgot password".

@@ -7,6 +7,8 @@ const SCHEMA = `
     email TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL
   );
+  -- Empty for the demo people: they sign in with one click. Everybody else has a password.
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

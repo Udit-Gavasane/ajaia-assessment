@@ -12,7 +12,7 @@ A small document editor for teams, inspired by Google Docs: write, import a file
 | Ben Carter | ben@example.com | Owns "Team handbook", can edit "Launch plan" |
 | Chloe Martin | chloe@example.com | Can read "Team handbook" |
 
-There are no passwords: click a person to sign in. **To see sharing from both sides, open the second person in a private window** (all tabs of one browser window share one sign-in).
+The demo people need no password: click one to sign in. Or create your own account with a name, an email (it can be made up) and a password. **To see sharing from both sides, open the second person in a private window** or on another device (all tabs of one browser window share one sign-in).
 
 ## Run it on your computer
 
@@ -38,7 +38,7 @@ Open http://localhost:5180. Your data is kept in `data/pg`. Delete that folder t
 - **Work together:** changes by others appear within about five seconds. If two people change the same document at once, nothing is overwritten silently: the second person can keep their text as a copy or load the newest version.
 - **Download** a document as Markdown.
 
-Known limits: no typing together letter by letter, no comments, no version history, no real passwords.
+Known limits: no typing together letter by letter, no comments, no version history, no email confirmation and no "forgot password".
 
 ## Put it online
 

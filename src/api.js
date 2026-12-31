@@ -17,9 +17,10 @@ async function call(method, path, body) {
   return data;
 }
 
-export const listUsers = () => call('GET', '/users');
+export const listDemoPeople = () => call('GET', '/users');
+export const createAccount = (fields) => call('POST', '/users', fields);
 export const currentUser = () => call('GET', '/session');
-export const signIn = (email) => call('POST', '/session', { email });
+export const signIn = (email, password) => call('POST', '/session', { email, password });
 export const signOut = () => call('DELETE', '/session');
 
 export const listDocuments = () => call('GET', '/documents');

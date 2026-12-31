@@ -52,6 +52,39 @@ test('without signing in, nothing can be read', async () => {
   assert.equal((await fetch(`${base}/documents`, { headers: { cookie: 'session=made-up' } })).status, 401);
 });
 
+test('own accounts: a password is needed, and emails of real people are not listed', async () => {
+  const post = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const dora = { name: 'Dora', email: 'Dora@Example.com', password: 'long enough' };
+
+  const created = await post('/users', dora);
+  const text = await created.text();
+  assert.equal(created.status, 201);
+  assert.ok(created.headers.get('set-cookie'), 'signed in right away');
+  assert.deepEqual(Object.keys(JSON.parse(text)).sort(), ['email', 'id', 'name'], 'the password hash stays on the server');
+  assert.notEqual((await db.query("SELECT password_hash FROM users WHERE email = 'dora@example.com'")).rows[0].password_hash, dora.password);
+
+  assert.equal((await post('/users', dora)).status, 409, 'an email can be used once');
+  assert.equal((await post('/users', { ...dora, email: 'asha@example.com' })).status, 409, 'demo people cannot be taken over');
+  assert.equal((await post('/users', { ...dora, email: 'no-email' })).status, 400);
+  assert.equal((await post('/users', { ...dora, email: 'x@example.com', password: 'short' })).status, 400);
+  assert.equal((await post('/users', { ...dora, email: 'x@example.com', name: ' ' })).status, 400);
+
+  assert.equal((await post('/session', { email: 'dora@example.com', password: 'long enough' })).status, 201);
+  assert.equal((await post('/session', { email: 'dora@example.com' })).status, 401, 'no one-click sign-in for real accounts');
+  const [wrongPassword, unknownEmail] = await Promise.all([{ email: 'dora@example.com', password: 'wrong one' }, { email: 'nobody@example.com', password: 'wrong one' }].map((b) => post('/session', b).then((r) => r.text())));
+  assert.equal(wrongPassword, unknownEmail, 'the answer does not tell whether an email exists');
+
+  const listed = await (await fetch(`${base}/users`)).json();
+  assert.deepEqual(listed.map((u) => u.email), ['asha@example.com', 'ben@example.com', 'chloe@example.com']);
+
+  const asha = await signIn('asha');
+  const { id } = (await asha('POST', '/documents', {})).body;
+  assert.equal((await asha('PUT', `/documents/${id}/shares`, { email: 'dora@example.com', role: 'viewer' })).status, 200);
+
+  for (let i = 0; i < 10; i += 1) await post('/session', { email: 'dora@example.com', password: 'guess' });
+  assert.equal((await post('/session', { email: 'dora@example.com', password: 'long enough' })).status, 429, 'guessing is stopped');
+});
+
 test('the uptime check reads the database but gives nothing away', async () => {
   const res = await fetch(`${base}/health/db`);
   assert.deepEqual([res.status, await res.json()], [200, { ok: true }]);

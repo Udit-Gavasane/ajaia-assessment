@@ -20,6 +20,7 @@ I decided the scope, the hosting and what stays out. Claude planned, wrote the c
 
 - I tested the live app myself and sent back a list of issues. The result: a question when the same file is uploaded twice, the file type next to every name, our own list of people instead of the browser's default one, and "Uploaded" instead of "Changed" for a fresh file.
 - I asked whether every line should show who added it, "or too much for this assessment". We settled on showing who made the last change.
+- I asked for own accounts next to the demo people. Claude added that the list of people, open to everyone, must then show only the demo people and no real emails.
 
 ## Where the AI was wrong
 
@@ -34,7 +35,7 @@ The lesson: green tests were not enough. The two worst mistakes, and all the iss
 
 ## How the result was checked
 
-- **16 automated tests:** real requests to the server against a real Postgres engine, and the saving logic on its own.
+- **17 automated tests:** real requests to the server against a real Postgres engine, and the saving logic on its own.
 - **In the browser:** writing, formatting, renaming, reloading, sharing, upload, a refused file, view only, the conflict message and the phone size.
 - **On the live app:** a script with three users went through upload, sharing, access rules, conflict and download.
 - **Not checked:** other browsers than Chrome-based ones, screen readers, Word files with unusual content, and many users at the same time.

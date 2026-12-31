@@ -8,10 +8,12 @@ import { EMPTY_CONTENT, extensions, MAX_TITLE, MAX_UPLOAD_BYTES } from '../share
 import { checkContent } from './content.js';
 import { HttpError } from './errors.js';
 import { importFile } from './import.js';
+import { checkPassword, hashPassword } from './passwords.js';
 
 const markdown = new MarkdownManager({ extensions });
 const COOKIE = 'session';
 const SESSION_DAYS = 7;
+const MAX_WRONG_PASSWORDS = 10; // per email, in 15 minutes
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const hash = (token) => createHash('sha256').update(token).digest('hex');
 const readCookie = (req) => req.headers.cookie?.match(/(?:^|;\s*)session=([^;]+)/)?.[1];
@@ -50,19 +52,58 @@ export function createApp(db) {
     }
   });
 
+  // Only the demo people. The emails of real accounts are never listed.
   app.get('/api/users', async (req, res) => {
-    res.json((await db.query('SELECT id, name, email FROM users ORDER BY id')).rows);
+    res.json((await db.query('SELECT id, name, email FROM users WHERE password_hash IS NULL ORDER BY id')).rows);
   });
 
-  app.post('/api/session', async (req, res) => {
-    const email = readEmail(req.body?.email);
-    const user = (await db.query('SELECT id, name, email FROM users WHERE email = $1', [email])).rows[0];
-    if (!user) throw new HttpError(401, 'There is no demo account with this email.');
+  async function startSession(req, res, user) {
     const token = randomBytes(32).toString('base64url');
     await db.query('DELETE FROM sessions WHERE expires_at < now()');
     await db.query(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '${SESSION_DAYS} days')`, [hash(token), user.id]);
     res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: SESSION_DAYS * 864e5 });
-    res.status(201).json(user);
+    res.status(201).json({ id: user.id, name: user.name, email: user.email });
+  }
+
+  app.post('/api/users', async (req, res) => {
+    const name = String(req.body?.name ?? '').replaceAll('\0', '').trim();
+    const email = readEmail(req.body?.email);
+    const password = req.body?.password;
+    if (!name || name.length > 60) throw new HttpError(400, 'Please enter a name with 60 characters at most.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new HttpError(400, 'Please enter an email address like name@example.com.');
+    if (typeof password !== 'string' || password.length < 8 || password.length > 200) throw new HttpError(400, 'The password needs at least 8 characters.');
+    const { rows } = await db.query(
+      'INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id, name, email',
+      [name, email, await hashPassword(password)],
+    );
+    if (!rows.length) throw new HttpError(409, 'There is already an account with this email.');
+    await startSession(req, res, rows[0]);
+  });
+
+  // Counts wrong passwords in memory. Enough for one small server.
+  const wrong = new Map();
+  function countWrong(email) {
+    const now = Date.now();
+    for (const [key, entry] of wrong) if (entry.until < now) wrong.delete(key);
+    const entry = wrong.get(email) ?? { count: 0, until: now + 15 * 60_000 };
+    wrong.set(email, { ...entry, count: entry.count + 1 });
+  }
+
+  app.post('/api/session', async (req, res) => {
+    const email = readEmail(req.body?.email);
+    const user = (await db.query('SELECT id, name, email, password_hash FROM users WHERE email = $1', [email])).rows[0];
+    const isDemo = user && !user.password_hash;
+    if (!isDemo) {
+      const attempt = wrong.get(email);
+      if (attempt?.count >= MAX_WRONG_PASSWORDS && attempt.until > Date.now()) throw new HttpError(429, 'Too many wrong passwords. Please try again in 15 minutes.');
+      const password = typeof req.body?.password === 'string' ? req.body.password.slice(0, 200) : '';
+      if (!(await checkPassword(password, user?.password_hash))) {
+        countWrong(email);
+        throw new HttpError(401, 'The email or the password is wrong.');
+      }
+      wrong.delete(email);
+    }
+    await startSession(req, res, user);
   });
 
   app.delete('/api/session', async (req, res) => {
@@ -92,7 +133,7 @@ export function createApp(db) {
   async function openDocument(req, needed) {
     const { rows } = UUID.test(req.params.id) ? await db.query(
       `SELECT d.id, d.title, d.content, d.version, d.updated_at AS "updatedAt", d.file_type AS "fileType",
-              o.name AS "ownerName", e.name AS "updatedBy",
+              o.name AS "ownerName", e.name AS "updatedBy", e.id AS "updatedById",
               CASE WHEN d.owner_id = $2 THEN 'owner' ELSE s.role END AS role
        FROM documents d
        JOIN users o ON o.id = d.owner_id
@@ -126,7 +167,7 @@ export function createApp(db) {
   app.get('/api/documents', async (req, res) => {
     const { rows } = await db.query(
       `SELECT d.id, d.title, d.updated_at AS "updatedAt", d.file_type AS "fileType",
-              d.updated_at > d.added_at AS changed, o.name AS "ownerName", e.name AS "updatedBy",
+              d.updated_at > d.added_at AS changed, o.name AS "ownerName", e.name AS "updatedBy", e.id AS "updatedById",
               CASE WHEN d.owner_id = $1 THEN 'owner' ELSE s.role END AS role,
               (SELECT count(*)::int FROM shares x WHERE x.document_id = d.id) AS "shareCount"
        FROM documents d
@@ -234,7 +275,7 @@ export function createApp(db) {
     if (!email) throw new HttpError(400, 'Please enter an email address.');
     if (email === req.user.email) throw new HttpError(400, 'You already own this document.');
     const person = (await db.query('SELECT id FROM users WHERE email = $1', [email])).rows[0];
-    if (!person) throw new HttpError(404, `There is no user with the email ${email}.`);
+    if (!person) throw new HttpError(404, `There is no user with the email ${email}. This person needs an account first.`);
     await db.query(
       'INSERT INTO shares (document_id, user_id, role) VALUES ($1, $2, $3) ON CONFLICT (document_id, user_id) DO UPDATE SET role = excluded.role',
       [doc.id, person.id, role],

@@ -71,7 +71,7 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
         <small>
           {doc.role !== 'owner' && `Owned by ${doc.ownerName} · `}
           {doc.changed ? 'Changed' : doc.fileType ? 'Uploaded' : 'Created'} {timeAgo(doc.updatedAt)}
-          {doc.changed && ` by ${doc.updatedBy === user.name ? 'you' : doc.updatedBy}`}
+          {doc.changed && ` by ${doc.updatedById === user.id ? 'you' : doc.updatedBy}`}
           {doc.role === 'owner' && doc.shareCount > 0 && ` · Shared with ${doc.shareCount}`}
         </small>
       </a>
@@ -86,7 +86,7 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
       <header className="bar">
         <Logo />
         <span className="who"><Avatar name={user.name} /> <span className="wide">{user.name}</span></span>
-        <button type="button" className="quiet" onClick={onSignOut}>Switch user</button>
+        <button type="button" className="quiet" onClick={onSignOut}>Sign out</button>
       </header>
       <main className="home">
         <div className="actions">

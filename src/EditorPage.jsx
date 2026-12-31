@@ -50,7 +50,7 @@ function OpenDocument({ first, user, go }) {
   const [error, setError] = useState('');
   const [sharing, setSharing] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [lastBy, setLastBy] = useState(first.updatedBy); // who made the last change
+  const [lastBy, setLastBy] = useState({ id: first.updatedById, name: first.updatedBy }); // who made the last change
   const savedTitle = useRef(first.title);
   const typedTitle = useRef(first.title); // always the newest title, also inside timers
   typedTitle.current = title;
@@ -83,7 +83,7 @@ function OpenDocument({ first, user, go }) {
   function takeDetails(latest) {
     setRole(latest.role);
     setShares(latest.shares);
-    setLastBy(latest.updatedBy);
+    setLastBy({ id: latest.updatedById, name: latest.updatedBy });
     if (document.activeElement !== titleInput.current && titleIsSaved()) {
       savedTitle.current = latest.title;
       setTitle(latest.title);
@@ -97,7 +97,7 @@ function OpenDocument({ first, user, go }) {
       read: () => editor.getJSON(),
       send: async (content, version) => {
         const saved = await saveDocument(id, { content, version });
-        setLastBy(user.name);
+        setLastBy(user);
         return saved;
       },
       onState: (state, message) => setSave({ state, message }),
@@ -228,7 +228,7 @@ function OpenDocument({ first, user, go }) {
           }}
         />
         <TypeTag type={first.fileType} />
-        {lastBy !== user.name && <span className="state wide">Last change: {lastBy}</span>}
+        {lastBy.id !== user.id && <span className="state wide">Last change: {lastBy.name}</span>}
         {canEdit && <span className={`state ${save.state}`} role="status">{STATE_LABEL[save.state]}</span>}
         <button type="button" className="quiet" onClick={download} aria-label="Download as Markdown" title="Download as Markdown">↓<span className="wide"> Download</span></button>
         {role === 'owner'

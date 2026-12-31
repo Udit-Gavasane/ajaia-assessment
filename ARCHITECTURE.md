@@ -32,7 +32,8 @@ Four tables: `users`, `sessions`, `documents`, `shares`.
 | Hosted Postgres | an SQLite file | Render's free plan deletes local files when it sleeps. |
 | An uptime check through the server (`/api/health/db`) | giving the monitor access to the database | The monitor only learns "ok" or "not ok". It never holds a key and never sees data. |
 | PGlite on a laptop (Postgres inside Node.js) | asking reviewers to install Postgres | Same SQL everywhere, no setup, and the tests run against real Postgres behaviour. |
-| Ready-made people without passwords | a real login | The task allows it, and reviewers can test sharing in seconds. The sessions behind it are real: a random token in a cookie that scripts cannot read, stored only as a hash. |
+| Three demo people with one click, plus own accounts | only one of the two | Reviewers can test sharing in seconds, and can also use it as themselves. The session is a random token in a cookie that scripts cannot read. |
+| Passwords stored as a slow, salted hash (scrypt, built into Node.js) | a login service | No extra account or package. After 10 wrong passwords an email is locked for 15 minutes. |
 
 ## Access rules
 
@@ -49,7 +50,8 @@ Strangers get "not found" instead of "forbidden", so they cannot learn that a do
 
 ## Limits I know about
 
-- The demo sign-in is open to everybody with the link. Nothing private belongs in the demo.
+- The demo people are open to everybody with the link. Nothing private belongs in their documents.
+- Emails are not confirmed, and there is no "forgot password". Only demo people are suggested when sharing, so the emails of real accounts are not shown to others.
 - Two people typing in the same document at the same second will meet the conflict message.
 - The connection to Supabase is encrypted, but its certificate is not verified. Adding Supabase's certificate file would close that gap.
 - An open page loads the document's row every five seconds. Fine for a team, not for thousands of people.
@@ -59,5 +61,5 @@ Strangers get "not found" instead of "forbidden", so they cannot learn that a do
 
 1. Live typing together with Yjs. TipTap supports it, so the editor could stay.
 2. Version history, because every save already has a number. It would also bring "who wrote this line" and a comparison before replacing a file.
-3. A real sign-in, and invitations for people without an account.
+3. Email confirmation, "forgot password", and invitations for people without an account.
 4. Browser tests that run by themselves. The page was checked by hand and with scripts in a real browser.
