@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { listUsers, share, unshare } from './api.js';
-import { Avatar } from './ui.jsx';
+import PersonField from './PersonField.jsx';
+import { Avatar, TypeTag } from './ui.jsx';
 
 export default function ShareDialog({ doc, user, shares, onShares, onClose }) {
   const dialog = useRef(null);
@@ -48,10 +49,9 @@ export default function ShareDialog({ doc, user, shares, onShares, onClose }) {
 
   return (
     <dialog ref={dialog} onClose={onClose} aria-labelledby="share-title">
-      <h2 id="share-title">Share “{doc.title}”</h2>
+      <h2 id="share-title">Share “{doc.title}” <TypeTag type={doc.fileType} /></h2>
       <form onSubmit={submit}>
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" aria-label="Email of the person" list="people" autoComplete="off" />
-        <datalist id="people">{suggestions.map((p) => <option key={p.id} value={p.email}>{p.name}</option>)}</datalist>
+        <PersonField value={email} onChange={setEmail} people={suggestions} />
         <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Access">
           <option value="editor">Can edit</option>
           <option value="viewer">View only</option>

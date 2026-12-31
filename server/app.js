@@ -91,7 +91,7 @@ export function createApp(db) {
   const RANK = { viewer: 1, editor: 2, owner: 3 };
   async function openDocument(req, needed) {
     const { rows } = UUID.test(req.params.id) ? await db.query(
-      `SELECT d.id, d.title, d.content, d.version, d.updated_at AS "updatedAt",
+      `SELECT d.id, d.title, d.content, d.version, d.updated_at AS "updatedAt", d.file_type AS "fileType",
               o.name AS "ownerName", e.name AS "updatedBy",
               CASE WHEN d.owner_id = $2 THEN 'owner' ELSE s.role END AS role
        FROM documents d
@@ -114,10 +114,10 @@ export function createApp(db) {
     [id],
   )).rows;
 
-  async function insertDocument(user, title, content) {
+  async function insertDocument(user, title, content, fileType = null) {
     return (await db.query(
-      'INSERT INTO documents (owner_id, updated_by, title, content) VALUES ($1, $1, $2, $3::jsonb) RETURNING id, title',
-      [user.id, title, checkContent(content)],
+      'INSERT INTO documents (owner_id, updated_by, title, content, file_type) VALUES ($1, $1, $2, $3::jsonb, $4) RETURNING id, title',
+      [user.id, title, checkContent(content), fileType],
     )).rows[0];
   }
 
@@ -125,11 +125,13 @@ export function createApp(db) {
 
   app.get('/api/documents', async (req, res) => {
     const { rows } = await db.query(
-      `SELECT d.id, d.title, d.updated_at AS "updatedAt", o.name AS "ownerName",
+      `SELECT d.id, d.title, d.updated_at AS "updatedAt", d.file_type AS "fileType",
+              d.updated_at > d.added_at AS changed, o.name AS "ownerName", e.name AS "updatedBy",
               CASE WHEN d.owner_id = $1 THEN 'owner' ELSE s.role END AS role,
               (SELECT count(*)::int FROM shares x WHERE x.document_id = d.id) AS "shareCount"
        FROM documents d
        JOIN users o ON o.id = d.owner_id
+       JOIN users e ON e.id = d.updated_by
        LEFT JOIN shares s ON s.document_id = d.id AND s.user_id = $1
        WHERE d.owner_id = $1 OR s.user_id IS NOT NULL
        ORDER BY d.updated_at DESC`,
@@ -145,8 +147,31 @@ export function createApp(db) {
 
   app.post('/api/documents/import', upload.single('file'), async (req, res) => {
     if (!req.file) throw new HttpError(400, 'Please choose a file.');
-    const { title, content } = await importFile(req.file.originalname, req.file.buffer);
-    res.status(201).json(await insertDocument(req.user, title, content));
+    const { title, fileType, content } = await importFile(req.file.originalname, req.file.buffer);
+    const { rows } = await db.query(
+      'SELECT id, title, file_type AS "fileType" FROM documents WHERE owner_id = $1 AND file_type = $2 ORDER BY updated_at DESC',
+      [req.user.id, fileType],
+    );
+    const names = new Map(rows.toReversed().map((d) => [d.title.toLowerCase(), d])); // the newest one wins
+    const existing = names.get(title.toLowerCase());
+    if (!existing) return res.status(201).json(await insertDocument(req.user, title, content, fileType));
+
+    // The user already has this file. Without a decision nothing is stored, and the page asks.
+    if (req.query.existing === 'replace') {
+      // The document stays the same one, so the people it is shared with keep their access.
+      await db.query(
+        'UPDATE documents SET content = $2::jsonb, version = version + 1, updated_by = $3, updated_at = now(), added_at = now() WHERE id = $1',
+        [existing.id, checkContent(content), req.user.id],
+      );
+      return res.json({ id: existing.id, title: existing.title });
+    }
+    if (req.query.existing === 'copy') {
+      let number = 2;
+      const numbered = () => `${title.slice(0, MAX_TITLE - 8)} (${number})`;
+      while (names.has(numbered().toLowerCase())) number += 1;
+      return res.status(201).json(await insertDocument(req.user, numbered(), content, fileType));
+    }
+    throw new HttpError(409, `You already have ${existing.title}.${fileType}.`, { existing });
   });
 
   app.get('/api/documents/:id', async (req, res) => {

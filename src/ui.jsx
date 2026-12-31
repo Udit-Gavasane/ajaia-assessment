@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 export const Logo = () => (
   <span className="logo">
     <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
@@ -20,4 +22,27 @@ export function timeAgo(date) {
   if (minutes < 60) return `${minutes} min ago`;
   if (minutes < 24 * 60) return `${Math.round(minutes / 60)} h ago`;
   return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+// "MD", "TXT" or "DOCX" for uploaded files, "TeamDocs" for documents written here.
+export const TypeTag = ({ type }) => (
+  <span className="type" title={type ? `Made from a .${type} file` : 'Written in TeamDocs'}>{type ? type.toUpperCase() : 'TeamDocs'}</span>
+);
+
+// The app's own question window. onAnswer gets the value of the button, or null for Cancel and Escape.
+export function Ask({ title, children, choices, onAnswer }) {
+  const dialog = useRef(null);
+  useEffect(() => { dialog.current.showModal(); }, []);
+  return (
+    <dialog ref={dialog} className="ask" aria-labelledby="ask-title" onCancel={(e) => { e.preventDefault(); onAnswer(null); }}>
+      <h2 id="ask-title">{title}</h2>
+      <p>{children}</p>
+      <footer>
+        <button type="button" className="quiet" onClick={() => onAnswer(null)}>Cancel</button>
+        {choices.map(({ value, label, look }) => (
+          <button key={value} type="button" className={look} onClick={() => onAnswer(value)}>{label}</button>
+        ))}
+      </footer>
+    </dialog>
+  );
 }

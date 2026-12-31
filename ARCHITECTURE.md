@@ -27,6 +27,8 @@ Four tables: `users`, `sessions`, `documents`, `shares`.
 | One shared list of allowed parts (`shared/schema.js`) | separate rules in page and server | Page, import and save check can never disagree. |
 | A version number with every save | "the last save wins" | If someone else saved first, the server refuses with "409 Conflict" and the user decides. The check is inside the SQL update, so two saves at the same moment cannot both win. |
 | Asking for changes every 5 seconds | live typing together (WebSockets and Yjs) | It covers "I see what my colleague changed" in a few lines. True live typing would have eaten the time for everything else. |
+| Asking "Replace or keep both?" when a file is uploaded again | merging the two texts | Merging needs a view of all differences to be safe. The question is honest and quick. "Replace" keeps the same document, so shared people keep their access. |
+| Showing who made the last change | marking every line with its author | It answers "who was that?" at a glance. Authors per line need the history of every edit. |
 | Hosted Postgres | an SQLite file | Render's free plan deletes local files when it sleeps. |
 | An uptime check through the server (`/api/health/db`) | giving the monitor access to the database | The monitor only learns "ok" or "not ok". It never holds a key and never sees data. |
 | PGlite on a laptop (Postgres inside Node.js) | asking reviewers to install Postgres | Same SQL everywhere, no setup, and the tests run against real Postgres behaviour. |
@@ -56,6 +58,6 @@ Strangers get "not found" instead of "forbidden", so they cannot learn that a do
 ## With another 2 to 4 hours
 
 1. Live typing together with Yjs. TipTap supports it, so the editor could stay.
-2. Version history, because every save already has a number.
+2. Version history, because every save already has a number. It would also bring "who wrote this line" and a comparison before replacing a file.
 3. A real sign-in, and invitations for people without an account.
 4. Browser tests that run by themselves. The page was checked by hand and with scripts in a real browser.

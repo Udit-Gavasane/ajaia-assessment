@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPES } from '../shared/schema.js';
 import { createDocument, deleteDocument, importFile, listDocuments } from './api.js';
-import { Avatar, Logo, ROLE_LABEL, timeAgo } from './ui.jsx';
+import { Ask, Avatar, Logo, ROLE_LABEL, timeAgo, TypeTag } from './ui.jsx';
 
 export default function Home({ user, go, onSignOut, onSessionLost }) {
   const [lists, setLists] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  const [question, setQuestion] = useState(null); // { kind: 'delete', doc } or { kind: 'exists', file, doc }
   const fileInput = useRef(null);
 
   // Runs one action and shows its error, if there is one.
@@ -34,12 +35,23 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
     if (!file) return;
     if (!UPLOAD_TYPES.some((type) => file.name.toLowerCase().endsWith(type))) return setError(`Only ${UPLOAD_TYPES.join(', ')} files can be uploaded.`);
     if (file.size > MAX_UPLOAD_BYTES) return setError('This file is too big. The limit is 2 MB.');
-    run('upload', async () => go(`/d/${(await importFile(file)).id}`));
+    send(file);
   }
 
-  function remove(doc) {
-    const others = doc.shareCount ? ` ${doc.shareCount === 1 ? '1 other person loses' : `${doc.shareCount} other people lose`} access too.` : '';
-    if (!window.confirm(`Delete "${doc.title}" forever?${others}`)) return;
+  const send = (file, existing) => run('upload', async () => {
+    try {
+      go(`/d/${(await importFile(file, existing)).id}`);
+    } catch (e) {
+      if (!e.data?.existing) throw e;
+      setQuestion({ kind: 'exists', file, doc: e.data.existing });
+    }
+  });
+
+  function answer(value) {
+    const { kind, file, doc } = question;
+    setQuestion(null);
+    if (!value) return;
+    if (kind === 'exists') return send(file, value);
     run('delete', async () => {
       await deleteDocument(doc.id);
       await load();
@@ -55,15 +67,16 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
   const row = (doc) => (
     <li key={doc.id}>
       <a href={`/d/${doc.id}`} onClick={(e) => open(e, doc.id)}>
-        <strong>{doc.title}</strong>
+        <span className="name"><strong>{doc.title}</strong><TypeTag type={doc.fileType} /></span>
         <small>
           {doc.role !== 'owner' && `Owned by ${doc.ownerName} · `}
-          Changed {timeAgo(doc.updatedAt)}
+          {doc.changed ? 'Changed' : doc.fileType ? 'Uploaded' : 'Created'} {timeAgo(doc.updatedAt)}
+          {doc.changed && ` by ${doc.updatedBy === user.name ? 'you' : doc.updatedBy}`}
           {doc.role === 'owner' && doc.shareCount > 0 && ` · Shared with ${doc.shareCount}`}
         </small>
       </a>
       {doc.role === 'owner'
-        ? <button type="button" className="quiet" disabled={!!busy} aria-label={`Delete ${doc.title}`} onClick={() => remove(doc)}>Delete</button>
+        ? <button type="button" className="quiet" disabled={!!busy} aria-label={`Delete ${doc.title}`} onClick={() => setQuestion({ kind: 'delete', doc })}>Delete</button>
         : <span className={`badge ${doc.role}`}>{ROLE_LABEL[doc.role]}</span>}
     </li>
   );
@@ -98,6 +111,20 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
           <ul className="docs">{lists?.shared.map(row)}</ul>
         </section>
       </main>
+      {question?.kind === 'delete' && (
+        <Ask title={`Delete “${question.doc.title}”?`} choices={[{ value: 'delete', label: 'Delete', look: 'danger' }]} onAnswer={answer}>
+          It cannot be brought back.{question.doc.shareCount > 0 && ' The people you shared it with lose it too.'}
+        </Ask>
+      )}
+      {question?.kind === 'exists' && (
+        <Ask
+          title={`You already have “${question.doc.title}.${question.doc.fileType}”`}
+          choices={[{ value: 'replace', label: 'Replace', look: 'second' }, { value: 'copy', label: 'Keep both' }]}
+          onAnswer={answer}
+        >
+          “Replace” puts the new file into the existing document: its current text is lost, and people you shared it with see the new text. “Keep both” makes a second document.
+        </Ask>
+      )}
     </>
   );
 }

@@ -18,6 +18,9 @@ I decided the scope, the hosting and what stays out. Claude planned, wrote the c
 - Claude proposed Neon as the database host. I chose Supabase with UptimeRobot instead.
 - I asked for a database check that keeps the database awake without giving away data. The result is an address that answers only "ok" or "not ok".
 
+- I tested the live app myself and sent back a list of issues. The result: a question when the same file is uploaded twice, the file type next to every name, our own list of people instead of the browser's default one, and "Uploaded" instead of "Changed" for a fresh file.
+- I asked whether every line should show who added it, "or too much for this assessment". We settled on showing who made the last change.
+
 ## Where the AI was wrong
 
 | Mistake | How it was found |
@@ -27,11 +30,11 @@ I decided the scope, the hosting and what stays out. Claude planned, wrote the c
 | The code that removes invalid characters could have damaged normal text | Reading the code again. A test covers it now. |
 | It blamed a slow database when the page could not reach the server | The server's log showed a wrong port |
 
-The lesson: green tests were not enough. The two worst mistakes showed up only when using the app.
+The lesson: green tests were not enough. The two worst mistakes, and all the issues from my own test, showed up only when using the app.
 
 ## How the result was checked
 
-- **14 automated tests:** real requests to the server against a real Postgres engine, and the saving logic on its own.
+- **16 automated tests:** real requests to the server against a real Postgres engine, and the saving logic on its own.
 - **In the browser:** writing, formatting, renaming, reloading, sharing, upload, a refused file, view only, the conflict message and the phone size.
 - **On the live app:** a script with three users went through upload, sharing, access rules, conflict and download.
 - **Not checked:** other browsers than Chrome-based ones, screen readers, Word files with unusual content, and many users at the same time.

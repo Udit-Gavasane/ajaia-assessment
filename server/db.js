@@ -21,6 +21,13 @@ const SCHEMA = `
     updated_by INTEGER NOT NULL REFERENCES users(id),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
+  -- Added later, so databases that already exist get them too.
+  -- file_type: 'md', 'txt', 'docx', or empty for a document written here.
+  -- added_at: when it was created or uploaded. If updated_at is later, somebody changed it since.
+  ALTER TABLE documents ADD COLUMN IF NOT EXISTS file_type TEXT;
+  ALTER TABLE documents ADD COLUMN IF NOT EXISTS added_at TIMESTAMPTZ;
+  UPDATE documents SET added_at = updated_at WHERE added_at IS NULL;
+  ALTER TABLE documents ALTER COLUMN added_at SET DEFAULT now();
   CREATE INDEX IF NOT EXISTS documents_owner ON documents(owner_id);
   CREATE TABLE IF NOT EXISTS shares (
     document_id UUID NOT NULL REFERENCES documents(id) ON DELETE CASCADE,

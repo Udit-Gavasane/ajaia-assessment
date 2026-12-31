@@ -5,7 +5,7 @@ import { createDocument, openDocument, saveDocument } from './api.js';
 import { createAutosave } from './autosave.js';
 import ShareDialog from './ShareDialog.jsx';
 import Toolbar from './Toolbar.jsx';
-import { Avatar, ROLE_LABEL } from './ui.jsx';
+import { Ask, Avatar, ROLE_LABEL, TypeTag } from './ui.jsx';
 
 const CHECK_EVERY = 5000; // how often an open page asks for changes by others
 const STATE_LABEL = {
@@ -49,6 +49,8 @@ function OpenDocument({ first, user, go }) {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [sharing, setSharing] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [lastBy, setLastBy] = useState(first.updatedBy); // who made the last change
   const savedTitle = useRef(first.title);
   const typedTitle = useRef(first.title); // always the newest title, also inside timers
   typedTitle.current = title;
@@ -66,7 +68,7 @@ function OpenDocument({ first, user, go }) {
     onUpdate: () => autosave.current?.changed(),
   });
 
-  useEffect(() => { document.title = `${title || 'Untitled document'} · TeamDocs`; }, [title]);
+  useEffect(() => { document.title = `${title || 'Untitled document'}${first.fileType ? `.${first.fileType}` : ''} · TeamDocs`; }, [title]);
   useEffect(() => { editor.setEditable(canEdit, false); }, [editor, canEdit]);
 
   // Puts a version from the server into the editor, without making it an "undo" step.
@@ -81,6 +83,7 @@ function OpenDocument({ first, user, go }) {
   function takeDetails(latest) {
     setRole(latest.role);
     setShares(latest.shares);
+    setLastBy(latest.updatedBy);
     if (document.activeElement !== titleInput.current && titleIsSaved()) {
       savedTitle.current = latest.title;
       setTitle(latest.title);
@@ -92,7 +95,11 @@ function OpenDocument({ first, user, go }) {
     const saver = createAutosave({
       version: first.version,
       read: () => editor.getJSON(),
-      send: (content, version) => saveDocument(id, { content, version }),
+      send: async (content, version) => {
+        const saved = await saveDocument(id, { content, version });
+        setLastBy(user.name);
+        return saved;
+      },
       onState: (state, message) => setSave({ state, message }),
     });
     autosave.current = saver;
@@ -163,7 +170,8 @@ function OpenDocument({ first, user, go }) {
 
   async function goHome() {
     const saved = [await saveTitle(), await autosave.current.flush()].every(Boolean);
-    if (saved || window.confirm('Your last changes are not saved. Leave anyway?')) go('/');
+    if (saved) go('/');
+    else setLeaving(true);
   }
 
   // Saves first, so the file holds what is on the screen.
@@ -198,7 +206,7 @@ function OpenDocument({ first, user, go }) {
   return (
     <>
       <div className="top">
-      <header className="bar">
+      <header className="bar document">
         <button type="button" className="quiet" onClick={goHome} aria-label="Back to my documents">←<span className="wide"> Documents</span></button>
         <input
           ref={titleInput}
@@ -219,6 +227,8 @@ function OpenDocument({ first, user, go }) {
             editor.commands.focus();
           }}
         />
+        <TypeTag type={first.fileType} />
+        {lastBy !== user.name && <span className="state wide">Last change: {lastBy}</span>}
         {canEdit && <span className={`state ${save.state}`} role="status">{STATE_LABEL[save.state]}</span>}
         <button type="button" className="quiet" onClick={download} aria-label="Download as Markdown" title="Download as Markdown">↓<span className="wide"> Download</span></button>
         {role === 'owner'
@@ -242,7 +252,12 @@ function OpenDocument({ first, user, go }) {
       </div>
 
       <main className="desk"><EditorContent editor={editor} /></main>
-      {sharing && <ShareDialog doc={{ id, title }} user={user} shares={shares} onShares={setShares} onClose={() => setSharing(false)} />}
+      {sharing && <ShareDialog doc={{ id, title, fileType: first.fileType }} user={user} shares={shares} onShares={setShares} onClose={() => setSharing(false)} />}
+      {leaving && (
+        <Ask title="Leave without saving?" choices={[{ value: 'leave', label: 'Leave anyway', look: 'danger' }]} onAnswer={(value) => (value ? go('/') : setLeaving(false))}>
+          Your last changes are not saved yet and would be lost.
+        </Ask>
+      )}
     </>
   );
 }

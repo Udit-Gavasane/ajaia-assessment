@@ -35,3 +35,11 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 - **What went wrong:** the first deploy failed. I sent the log to Claude. The code was fine, but the database address was not: the server took the user name for the server name. I set a new database password with only letters and numbers and entered the address again. Then it worked.
 - **Changed because of that:** with a broken address, Node.js would have printed the whole address with the password into the log. Now the server gives a clear message without it.
 - **Checked on the live app with a script and three users:** upload of a Word file, sharing, view only, two saves at the same moment, download, no access for strangers. The test document was deleted afterwards.
+
+## 6. My own test, and the changes from it
+
+- **Asked:** I went through a test list from Claude and sent back screenshots and issues, for example: "2 meeting notes, the second one I uploaded, shouldnt it ask something it it already exists or reveiw and merge" and "when I just upload, it should be uploaded just now and not changed just now".
+- **Built:** the question "Replace, Keep both or Cancel", the file type next to every name, a list of people and question windows in the app's own style, "Uploaded" or "Created" until somebody really changes the text, and who made the last change.
+- **Kept small:** no merging of two files, and no author on every line. Both need a version history first.
+- **Wrong, and how it was found:** with the new file type the header no longer fit on a phone, and the list became too wide. A look at phone size showed it. The title now has its own line there.
+- **Checked:** two new tests (16 in total), and each change in the browser. The local database was updated without losing documents.

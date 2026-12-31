@@ -13,7 +13,7 @@ async function call(method, path, body) {
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw Object.assign(new Error(data?.error || 'The server did not answer as expected.'), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data?.error || 'The server did not answer as expected.'), { status: res.status, data });
   return data;
 }
 
@@ -27,10 +27,11 @@ export const createDocument = (fields = {}) => call('POST', '/documents', fields
 export const openDocument = (id, since) => call('GET', `/documents/${id}${since ? `?since=${since}` : ''}`);
 export const saveDocument = (id, fields) => call('PATCH', `/documents/${id}`, fields);
 export const deleteDocument = (id) => call('DELETE', `/documents/${id}`);
-export const importFile = (file) => {
+// existing: what to do if the user already has this file, 'replace' or 'copy'
+export const importFile = (file, existing) => {
   const form = new FormData();
   form.append('file', file);
-  return call('POST', '/documents/import', form);
+  return call('POST', `/documents/import${existing ? `?existing=${existing}` : ''}`, form);
 };
 
 export const share = (id, email, role) => call('PUT', `/documents/${id}/shares`, { email, role });

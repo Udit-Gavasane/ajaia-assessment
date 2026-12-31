@@ -39,15 +39,16 @@ async function docxToHtml(buffer) {
   }
 }
 
-// Turns an uploaded file into a title and editor content. Whatever the editor does not know
+// Turns an uploaded file into a title, a file type and editor content. Whatever the editor does not know
 // (images, table grids, scripts) is dropped by the shared schema; the text inside is kept.
 export async function importFile(filename, buffer) {
   const type = extname(filename).toLowerCase();
   if (!UPLOAD_TYPES.includes(type)) throw new HttpError(415, `Only ${UPLOAD_TYPES.join(', ')} files can be uploaded.`);
   if (!buffer.length) throw new HttpError(400, 'This file is empty.');
 
+  const fileType = type.slice(1);
   const title = filename.slice(0, -type.length).trim().slice(0, MAX_TITLE) || 'Untitled document';
-  if (type === '.txt') return { title, content: textToContent(decodeText(buffer)) };
+  if (type === '.txt') return { title, fileType, content: textToContent(decodeText(buffer)) };
   const html = type === '.md' ? await marked.parse(decodeText(buffer)) : await docxToHtml(buffer);
-  return { title, content: html.trim() ? generateJSON(html, extensions) : EMPTY_CONTENT };
+  return { title, fileType, content: html.trim() ? generateJSON(html, extensions) : EMPTY_CONTENT };
 }

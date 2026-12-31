@@ -41,10 +41,10 @@ async function signIn(name) {
 
 const doc = (...content) => ({ type: 'doc', content });
 const paragraph = (text, ...marks) => ({ type: 'paragraph', content: [{ type: 'text', text, ...(marks.length && { marks: marks.map((type) => ({ type })) }) }] });
-const upload = (as, name, data) => {
+const upload = (as, name, data, existing) => {
   const form = new FormData();
   form.append('file', new Blob([data]), name);
-  return as('POST', '/documents/import', form);
+  return as('POST', `/documents/import${existing ? `?existing=${existing}` : ''}`, form);
 };
 
 test('without signing in, nothing can be read', async () => {
@@ -162,6 +162,39 @@ test('files become editable documents', async () => {
   const json = JSON.stringify(docx.content);
   for (const type of ['heading', 'bulletList', 'orderedList', 'bold', 'italic', 'underline']) assert.ok(json.includes(`"${type}"`), type);
   assert.ok(json.includes('5,000 dollars'), 'the text inside a table is kept');
+});
+
+test('uploading the same file again asks first, then replaces it or keeps both', async () => {
+  const [chloe, ben] = await Promise.all(['chloe', 'ben'].map(signIn));
+  const mine = async () => (await chloe('GET', '/documents')).body.owned;
+  const { id } = (await upload(chloe, 'plan.md', 'first')).body;
+  await chloe('PUT', `/documents/${id}/shares`, { email: 'ben@example.com', role: 'viewer' });
+
+  const asked = await upload(chloe, 'Plan.md', 'second');
+  assert.equal(asked.status, 409);
+  assert.equal(asked.body.existing.id, id);
+  assert.equal((await mine()).length, 1, 'nothing is stored before the answer');
+  assert.equal((await upload(chloe, 'plan.txt', 'another type is another file')).status, 201);
+  assert.equal((await upload(ben, 'plan.md', 'another person')).status, 201);
+
+  assert.equal((await upload(chloe, 'plan.md', 'second', 'copy')).body.title, 'plan (2)');
+  assert.equal((await upload(chloe, 'plan.md', 'third', 'copy')).body.title, 'plan (3)');
+
+  assert.equal((await upload(chloe, 'plan.md', 'new text', 'replace')).body.id, id);
+  const seenByBen = (await ben('GET', `/documents/${id}`)).body;
+  assert.equal(seenByBen.content.content[0].content[0].text, 'new text', 'shared people keep access');
+  assert.equal(seenByBen.version, 2);
+});
+
+test('an uploaded document counts as changed only after a real change', async () => {
+  const [asha, ben] = await Promise.all(['asha', 'ben'].map(signIn));
+  const { id } = (await upload(asha, 'fresh.txt', 'hello')).body;
+  const inList = async () => (await asha('GET', '/documents')).body.owned.find((d) => d.id === id);
+  assert.deepEqual([(await inList()).changed, (await inList()).fileType], [false, 'txt']);
+  await asha('PUT', `/documents/${id}/shares`, { email: 'ben@example.com', role: 'editor' });
+  assert.equal((await inList()).changed, false, 'sharing is not a change of the text');
+  await ben('PATCH', `/documents/${id}`, { content: doc(paragraph('hello Asha')), version: 1 });
+  assert.deepEqual([(await inList()).changed, (await inList()).updatedBy], [true, 'Ben Carter']);
 });
 
 test('a downloaded Markdown file is the same as the uploaded one', async () => {
