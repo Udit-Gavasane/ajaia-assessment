@@ -32,12 +32,14 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 
 ## 5. Online on Render and Supabase (live at 1:19 PM)
 
+- **My decision:** the new Supabase project was stuck while Supabase had a technical problem. I wrote "let's get started with neon set up in the meantime". Supabase came up shortly after, so Neon was not needed.
 - **What went wrong:** the first deploy failed. I sent the log to Claude. The code was fine, but the database address was not: the server took the user name for the server name. I set a new database password with only letters and numbers and entered the address again. Then it worked.
 - **Changed because of that:** with a broken address, Node.js would have printed the whole address with the password into the log. Now the server gives a clear message without it.
 - **Checked on the live app with a script and three users:** upload of a Word file, sharing, view only, two saves at the same moment, download, no access for strangers. The test document was deleted afterwards.
 
 ## 6. My own test, and the changes from it
 
+- **My decision:** test the second user on a phone, not in a second window: "A phone will be better, a different device".
 - **Asked:** I went through a test list from Claude and sent back screenshots and issues, for example: "2 meeting notes, the second one I uploaded, shouldnt it ask something it it already exists or reveiw and merge" and "when I just upload, it should be uploaded just now and not changed just now".
 - **Built:** the question "Replace, Keep both or Cancel", the file type next to every name, a list of people and question windows in the app's own style, "Uploaded" or "Created" until somebody really changes the text, and who made the last change.
 - **Kept small:** no merging of two files, and no author on every line. Both need a version history first.

@@ -1,27 +1,37 @@
 # How I used AI
 
-**Tool:** Claude Code with Claude Opus 5.6, in one chat for the whole test. `AI-LOG.md` has the step-by-step record.
+`AI-LOG.md` has the full record, step by step, with my own prompts.
 
-## How we worked
+## 1. Which AI tools
 
-I decided the scope, the hosting and what stays out. Claude planned, wrote the code and the tests, and checked the result in a browser. Before the test I had prepared a small empty React and Node.js template, so no time went into setup.
+**Claude Code with Claude Opus 5.6**, in one chat for the whole test. Before the test I had prepared a small empty React and Node.js template.
 
-## Where AI saved the most time
+**Who did what:** I decided scope, hosting and product behaviour, set up the accounts, and tested the app as a user. Claude proposed the plan and the technical design, wrote the code and the tests, and ran the checks.
+
+## 2. Where AI sped up my work
 
 - **A first working version in about 20 minutes:** server, access rules, file import, editor and tests.
-- **Tests for the hard cases,** such as two people saving at the same moment, or a connection lost during a save.
+- **Tests for hard cases,** such as two people saving at the same moment, or a connection lost during a save.
 - **Finding the cause of the failed deploy** from Render's log.
+- **Short rounds:** most of my change requests were live within a few minutes, with tests.
 
-## What I changed or rejected
+## 3. How I directed it, and what I changed or rejected
 
-- The first plan was too long. I asked for it "short, simple and clear" and approved the smaller version.
-- Claude proposed Neon as the database host. I chose Supabase with UptimeRobot instead.
-- I asked for a database check that keeps the database awake without giving away data. The result is an address that answers only "ok" or "not ok".
-- I tested the live app myself and sent back a list of issues. The result: a question when the same file is uploaded twice, the file type next to the name, our own list of people instead of the browser's default one, and "Uploaded" instead of "Changed" for a fresh file.
-- I asked whether every line should show who added it, "or too much for this assessment". We settled on showing who made the last change.
-- I asked for own accounts next to the demo people. Claude added that the list of people, open to everyone, must then show only the demo people and no real emails.
+| My decision | What came out of it |
+|---|---|
+| **Smaller plan.** The first one was too long. | A plan in five points: write, upload, share, put online, hand in |
+| **Supabase with UptimeRobot** instead of the proposed Neon | The database and the server stay awake for reviewers |
+| **A database check that leaks nothing** | An address that answers only "ok" or "not ok", also when the database fails |
+| **A second plan.** When Supabase got stuck, I had Neon prepared at the same time. | No waiting for one provider. Supabase came up first, so Neon was not needed. |
+| **Test with a phone,** not only a second window | Sharing tried on two real devices |
+| **Ask when a file is uploaded twice** | Replace, keep both or cancel |
+| **No default browser menus,** "Uploaded" instead of "Changed" for a new file | A more consistent app, and a list that tells the truth |
+| **Own accounts** next to the demo people | Reviewers can use the app as themselves |
+| **Font size, and a choice of Word, Markdown or text for the download** | The same three file types in and out |
+| **Rejected: the "TeamDocs" tag.** I had to ask what it means. | Tags only for uploaded files |
+| **Kept small:** I asked if showing who added each line was "too much for this assessment" | Only the last change shows a name |
 
-## Where the AI was wrong
+## 4. Where the AI was wrong
 
 | Mistake | How it was found |
 |---|---|
@@ -30,11 +40,11 @@ I decided the scope, the hosting and what stays out. Claude planned, wrote the c
 | The code that removes invalid characters could have damaged normal text | Reading the code again. A test covers it now. |
 | It blamed a slow database when the page could not reach the server | The server's log showed a wrong port |
 
-The lesson: green tests were not enough. The two worst mistakes, and all the issues from my own test, showed up only when using the app.
+The lesson: green tests were not enough. Somebody has to use the product.
 
-## How the result was checked
+## 5. How the result was verified
 
-- **19 automated tests:** real requests to the server against a real Postgres engine, and the saving logic on its own.
-- **In the browser:** writing, formatting, renaming, reloading, sharing, upload, a refused file, view only, the conflict message and the phone size.
-- **On the live app:** a script with three users went through upload, sharing, access rules, conflict and download.
-- **Not checked:** other browsers than Chrome-based ones, screen readers, Word files with unusual content, and many users at the same time.
+- **Correctness:** 19 automated tests. They send real requests to the server with a real Postgres engine: rights of stranger, viewer, editor and owner, two saves at once, file import and export, dangerous files, passwords.
+- **UX quality:** I went through a test list as two users, on a computer and a phone, and sent back a list of issues with screenshots. All of them were fixed or cut on purpose. Claude checked the changes in a browser, also at phone size.
+- **Reliability:** tests for automatic saving during a lost connection and during a running save. A script with three users on the live app. A fresh copy of the project was installed and tested by following the README.
+- **Not checked:** browsers that are not based on Chrome, screen readers, unusual Word files, and many users at the same time.
