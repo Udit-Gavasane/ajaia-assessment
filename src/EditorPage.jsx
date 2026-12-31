@@ -50,6 +50,7 @@ function OpenDocument({ first, user, go }) {
   const [error, setError] = useState('');
   const [sharing, setSharing] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [lastBy, setLastBy] = useState({ id: first.updatedById, name: first.updatedBy }); // who made the last change
   const savedTitle = useRef(first.title);
   const typedTitle = useRef(first.title); // always the newest title, also inside timers
@@ -175,10 +176,12 @@ function OpenDocument({ first, user, go }) {
   }
 
   // Saves first, so the file holds what is on the screen.
-  async function download() {
+  async function download(type) {
+    setDownloading(false);
+    if (!type) return;
     if (canEdit && !(await autosave.current.flush())) return setError('Please wait until your changes are saved, then download again.');
     const link = document.createElement('a');
-    link.href = `/api/documents/${id}/markdown`;
+    link.href = `/api/documents/${id}/download?as=${type}`;
     link.download = '';
     link.click();
   }
@@ -232,7 +235,7 @@ function OpenDocument({ first, user, go }) {
         </div>
         {lastBy.id !== user.id && <span className="state wide">Last change: {lastBy.name}</span>}
         {canEdit && <span className={`state ${save.state}`} role="status">{STATE_LABEL[save.state]}</span>}
-        <button type="button" className="quiet" onClick={download} aria-label="Download as Markdown" title="Download as Markdown">↓<span className="wide"> Download</span></button>
+        <button type="button" className="quiet" onClick={() => setDownloading(true)} aria-label="Download" title="Download">↓<span className="wide"> Download</span></button>
         {role === 'owner'
           ? <button type="button" onClick={() => setSharing(true)}>Share{shares.length > 0 && ` (${shares.length})`}</button>
           : <span className={`badge ${role}`}>{ROLE_LABEL[role]}<span className="wide"> · from {first.ownerName}</span></span>}
@@ -255,6 +258,15 @@ function OpenDocument({ first, user, go }) {
 
       <main className="desk"><EditorContent editor={editor} /></main>
       {sharing && <ShareDialog doc={{ id, title, fileType: first.fileType }} user={user} shares={shares} onShares={setShares} onClose={() => setSharing(false)} />}
+      {downloading && (
+        <Ask
+          title="Download as"
+          choices={[{ value: 'txt', label: 'Text (.txt)', look: 'second' }, { value: 'md', label: 'Markdown (.md)', look: 'second' }, { value: 'docx', label: 'Word (.docx)' }]}
+          onAnswer={download}
+        >
+          Word keeps the formatting. Markdown leaves out font sizes. Text keeps only the words and lists.
+        </Ask>
+      )}
       {leaving && (
         <Ask title="Leave without saving?" choices={[{ value: 'leave', label: 'Leave anyway', look: 'danger' }]} onAnswer={(value) => (value ? go('/') : setLeaving(false))}>
           Your last changes are not saved yet and would be lost.

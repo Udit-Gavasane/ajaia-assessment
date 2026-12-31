@@ -23,6 +23,7 @@
     "@tiptap/pm": "^3.35.4",
     "@tiptap/react": "^3.35.4",
     "@tiptap/starter-kit": "^3.35.4",
+    "docx": "^9.23.0",
     "express": "^5.3.0",
     "happy-dom": "^21.0.4",
     "mammoth": "^1.13.1",

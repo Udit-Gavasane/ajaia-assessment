@@ -1,16 +1,15 @@
-import { MarkdownManager } from '@tiptap/markdown';
 import express from 'express';
 import multer from 'multer';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { EMPTY_CONTENT, extensions, MAX_TITLE, MAX_UPLOAD_BYTES } from '../shared/schema.js';
+import { EMPTY_CONTENT, MAX_TITLE, MAX_UPLOAD_BYTES } from '../shared/schema.js';
 import { checkContent } from './content.js';
 import { HttpError } from './errors.js';
+import { EXPORTS } from './export.js';
 import { importFile } from './import.js';
 import { checkPassword, hashPassword } from './passwords.js';
 
-const markdown = new MarkdownManager({ extensions });
 const COOKIE = 'session';
 const SESSION_DAYS = 7;
 const MAX_WRONG_PASSWORDS = 10; // per email, in 15 minutes
@@ -222,10 +221,12 @@ export function createApp(db) {
     res.json({ ...doc, shares: doc.role === 'owner' ? await listShares(doc.id) : [] });
   });
 
-  app.get('/api/documents/:id/markdown', async (req, res) => {
+  app.get('/api/documents/:id/download', async (req, res) => {
     const doc = await openDocument(req, 'viewer');
-    res.attachment(`${doc.title.replace(/[\\/:*?"<>|\s]+/g, ' ')}.md`).type('text/markdown');
-    res.send(`${markdown.serialize(doc.content).trim()}\n`);
+    const type = String(req.query.as);
+    if (!Object.hasOwn(EXPORTS, type)) throw new HttpError(400, 'Please choose md, docx or txt.');
+    const file = await EXPORTS[type].write(doc);
+    res.attachment(`${doc.title.replace(/[\\/:*?"<>|\s]+/g, ' ')}.${type}`).type(EXPORTS[type].mime).send(file);
   });
 
   app.patch('/api/documents/:id', async (req, res) => {

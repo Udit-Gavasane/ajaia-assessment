@@ -32,7 +32,7 @@ function textToContent(text) {
 
 async function docxToHtml(buffer) {
   try {
-    const { value } = await mammoth.convertToHtml({ buffer }, { styleMap: ['u => u'] });
+    const { value } = await mammoth.convertToHtml({ buffer }, { styleMap: ['u => u', "p[style-name='Quote'] => blockquote > p:fresh"] });
     return value;
   } catch {
     throw new HttpError(400, 'This Word file could not be read. It may be damaged or protected.');

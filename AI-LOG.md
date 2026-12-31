@@ -63,3 +63,10 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 - **Rejected:** Claude had put a "TeamDocs" tag on every document that was written in the app. I had to ask what it means, so it would have confused others too. I had it removed.
 - **Tried and changed back:** the ending directly after the name, such as "meeting-notes.md". After that I preferred the small tag.
 - **Now:** uploaded documents show MD, TXT or DOCX as a tag. Documents written in the app show nothing.
+
+## 10. Download as Word, Markdown or text
+
+- **Asked:** "how about download button asks, download as, and then md, or docx or txt"
+- **Built:** the button now asks for the type. The same three types work for upload and download.
+- **Checked:** a test uploads a document, downloads it as Word, uploads that file again and compares both. Special cases such as unsafe links and control characters were checked with a script.
+- **After this:** no more features. The remaining time goes into the video and the hand-in.

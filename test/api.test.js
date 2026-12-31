@@ -125,7 +125,7 @@ test('font sizes are kept, but only sizes from the list', async () => {
   assert.equal((await asha('PATCH', `/documents/${id}`, { content: sized('24px'), version: 1 })).status, 200);
   assert.equal((await asha('GET', `/documents/${id}`)).body.content.content[0].content[0].marks[0].attrs.fontSize, '24px');
   assert.equal((await asha('PATCH', `/documents/${id}`, { content: sized('9px; position: fixed'), version: 2 })).status, 400);
-  assert.equal(await (await asha.download(`/documents/${id}/markdown`)).text(), 'Big\n');
+  assert.equal(await (await asha.download(`/documents/${id}/download?as=md`)).text(), 'Big\n');
 
   const file = await upload(asha, 'sizes.md', '<span style="font-size: 30px">large</span> and <span style="font-size: 999px">huge</span>');
   const saved = JSON.stringify((await asha('GET', `/documents/${file.body.id}`)).body.content);
@@ -250,10 +250,25 @@ test('a downloaded Markdown file is the same as the uploaded one', async () => {
   const [asha, ben] = await Promise.all(['asha', 'ben'].map(signIn));
   const original = readFileSync('samples/meeting-notes.md', 'utf8').replaceAll('\r\n', '\n');
   const { id } = (await upload(asha, 'notes: week 1.md', original)).body;
-  const file = await asha.download(`/documents/${id}/markdown`);
+  const file = await asha.download(`/documents/${id}/download?as=md`);
   assert.equal(file.headers.get('content-disposition'), 'attachment; filename="notes week 1.md"');
   assert.equal(await file.text(), original);
-  assert.equal((await ben.download(`/documents/${id}/markdown`)).status, 404, 'not for strangers');
+  assert.equal((await ben.download(`/documents/${id}/download?as=md`)).status, 404, 'not for strangers');
+});
+
+test('a downloaded Word file can be uploaded again with the same structure', async () => {
+  const asha = await signIn('asha');
+  const source = '# Title\n\n**Bold**, *italic*, <u>under</u> and [a link](https://example.com/)\n\n1. one\n2. two\n   - inner\n\nBetween\n\n1. again one\n\n> A quote\n';
+  const { id } = (await upload(asha, 'round-trip.md', source)).body;
+  const word = await asha.download(`/documents/${id}/download?as=docx`);
+  assert.equal(word.headers.get('content-disposition'), 'attachment; filename=round-trip.docx');
+  const again = (await upload(asha, 'round-trip.docx', await word.arrayBuffer())).body;
+  assert.equal(await (await asha.download(`/documents/${again.id}/download?as=md`)).text(), source);
+
+  const text = await (await asha.download(`/documents/${id}/download?as=txt`)).text();
+  assert.equal(text, 'Title\n\nBold, italic, under and a link\n\n1. one\n2. two\n   - inner\n\nBetween\n\n1. again one\n\nA quote\n');
+  assert.equal((await asha.download(`/documents/${id}/download?as=exe`)).status, 400);
+  assert.equal((await asha.download(`/documents/${id}/download?as=constructor`)).status, 400);
 });
 
 test('dangerous or broken files are refused or cleaned', async () => {
