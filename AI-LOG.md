@@ -51,3 +51,9 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 - **Thought of on the way:** until now the server listed all people for the sign-in page. With real accounts that would have shown their emails to everybody, so it now lists only the demo people.
 - **Checked:** one new test (17 in total), and in the browser: create, sign out, wrong password, sign in again.
 - **Left out:** email confirmation and "forgot password".
+
+## 8. Font size
+
+- **Asked:** "also add fontsize to editing"
+- **Built:** a size menu in the toolbar. Only sizes from a fixed list are allowed, and the server checks that, because the value ends up in the page's styling.
+- **Checked:** one new test (18 in total), and in the browser.

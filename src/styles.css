@@ -91,6 +91,7 @@ input, select { padding: 8px 10px; background: var(--paper); border: 1px solid v
 .toolbar button:hover:not(:disabled) { background: var(--back); }
 .toolbar button[aria-pressed='true'] { color: var(--accent); background: var(--accent-soft); }
 .toolbar select { padding: 5px 8px; }
+.toolbar .size { min-width: 74px; }
 .toolbar i { width: 1px; height: 20px; margin: 0 4px; background: var(--line); }
 
 .banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 10px 20px; background: var(--accent-soft); }

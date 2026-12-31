@@ -35,7 +35,7 @@ The lesson: green tests were not enough. The two worst mistakes, and all the iss
 
 ## How the result was checked
 
-- **17 automated tests:** real requests to the server against a real Postgres engine, and the saving logic on its own.
+- **18 automated tests:** real requests to the server against a real Postgres engine, and the saving logic on its own.
 - **In the browser:** writing, formatting, renaming, reloading, sharing, upload, a refused file, view only, the conflict message and the phone size.
 - **On the live app:** a script with three users went through upload, sharing, access rules, conflict and download.
 - **Not checked:** other browsers than Chrome-based ones, screen readers, Word files with unusual content, and many users at the same time.

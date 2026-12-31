@@ -118,6 +118,22 @@ test('a document keeps its title and formatting', async () => {
   assert.equal(opened.content.content[2].type, 'bulletList');
 });
 
+test('font sizes are kept, but only sizes from the list', async () => {
+  const asha = await signIn('asha');
+  const { id } = (await asha('POST', '/documents', {})).body;
+  const sized = (fontSize) => doc({ type: 'paragraph', content: [{ type: 'text', text: 'Big', marks: [{ type: 'textStyle', attrs: { fontSize } }] }] });
+  assert.equal((await asha('PATCH', `/documents/${id}`, { content: sized('24px'), version: 1 })).status, 200);
+  assert.equal((await asha('GET', `/documents/${id}`)).body.content.content[0].content[0].marks[0].attrs.fontSize, '24px');
+  assert.equal((await asha('PATCH', `/documents/${id}`, { content: sized('9px; position: fixed'), version: 2 })).status, 400);
+  assert.equal(await (await asha.download(`/documents/${id}/markdown`)).text(), 'Big\n');
+
+  const file = await upload(asha, 'sizes.md', '<span style="font-size: 30px">large</span> and <span style="font-size: 999px">huge</span>');
+  const saved = JSON.stringify((await asha('GET', `/documents/${file.body.id}`)).body.content);
+  assert.match(saved, /30px/);
+  assert.match(saved, /huge/);
+  assert.doesNotMatch(saved, /999/);
+});
+
 test('sharing: stranger, viewer, editor and owner each get exactly their rights', async () => {
   const [asha, ben, chloe] = await Promise.all(['asha', 'ben', 'chloe'].map(signIn));
   const { id } = (await asha('POST', '/documents', { title: 'Secret' })).body;

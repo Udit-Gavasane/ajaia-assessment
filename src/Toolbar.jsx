@@ -1,4 +1,5 @@
 import { useEditorState } from '@tiptap/react';
+import { FONT_SIZES } from '../shared/schema.js';
 
 const Icon = ({ d }) => (
   <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -17,6 +18,7 @@ export default function Toolbar({ editor }) {
       orderedList: e.isActive('orderedList'),
       blockquote: e.isActive('blockquote'),
       level: [1, 2, 3].find((level) => e.isActive('heading', { level })) ?? 0,
+      size: e.getAttributes('textStyle').fontSize ?? '',
       undo: e.can().undo(),
       redo: e.can().redo(),
     }),
@@ -55,6 +57,19 @@ export default function Toolbar({ editor }) {
         <option value={1}>Heading 1</option>
         <option value={2}>Heading 2</option>
         <option value={3}>Heading 3</option>
+      </select>
+      <select
+        aria-label="Font size"
+        title="Font size"
+        className="size"
+        value={now.size}
+        onChange={(e) => {
+          if (e.target.value) chain().setFontSize(e.target.value).run();
+          else chain().unsetFontSize().run();
+        }}
+      >
+        <option value="">Auto</option>
+        {FONT_SIZES.map((size) => <option key={size} value={size}>{parseInt(size, 10)}</option>)}
       </select>
       <i />
       {button('Bold (Ctrl+B)', now.bold, () => chain().toggleBold().run(), <b>B</b>)}
