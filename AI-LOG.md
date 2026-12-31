@@ -27,6 +27,7 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 
 ## 4. Database host and uptime check
 
+- **Asked:** "I'm planning to use supabase with uptime robot, but with uptime, it needs to query the database to keep it alive on supabase, so what query can we make which also would leak the sensitive info of the database" (I meant "would not leak")
 - **Changed by me:** Claude proposed Neon as the database host. I chose Supabase together with UptimeRobot, and asked for a query that keeps the database awake without giving away data.
 - **Built by Claude:** `/api/health/db` runs one tiny read on the server and answers only "ok" or "not ok", also when the database reports an error. A test checks that no error text gets out. The tables are also closed for Supabase's own web address, and the connection is always encrypted.
 
@@ -42,6 +43,7 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 - **My decision:** test the second user on a phone, not in a second window: "A phone will be better, a different device".
 - **Asked:** I went through a test list from Claude and sent back screenshots and issues, for example: "2 meeting notes, the second one I uploaded, shouldnt it ask something it it already exists or reveiw and merge" and "when I just upload, it should be uploaded just now and not changed just now".
 - **Built:** the question "Replace, Keep both or Cancel", the file type next to every name, a list of people and question windows in the app's own style, "Uploaded" or "Created" until somebody really changes the text, and who made the last change.
+- **Asked about the scope:** "tutorial, was added by ben, should we do the "added by ben" annotation? or too much for this assessment"
 - **Kept small:** no merging of two files, and no author on every line. Both need a version history first.
 - **Wrong, and how it was found:** with the new file type the header no longer fit on a phone, and the list became too wide. A look at phone size showed it. The title now has its own line there.
 - **Checked:** two new tests (16 in total), and each change in the browser. The local database was updated without losing documents.
