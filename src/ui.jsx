@@ -24,10 +24,9 @@ export function timeAgo(date) {
   return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-// "MD", "TXT" or "DOCX" for uploaded files, "TeamDocs" for documents written here.
-export const TypeTag = ({ type }) => (
-  <span className="type" title={type ? `Made from a .${type} file` : 'Written in TeamDocs'}>{type ? type.toUpperCase() : 'TeamDocs'}</span>
-);
+// The ending of an uploaded file, such as ".md". Documents written here have none.
+export const extensionOf = (doc) => (doc.fileType ? `.${doc.fileType}` : '');
+export const Extension = ({ of }) => (of.fileType ? <span className="extension" title={`Made from a .${of.fileType} file`}>{extensionOf(of)}</span> : null);
 
 // The app's own question window. onAnswer gets the value of the button, or null for Cancel and Escape.
 export function Ask({ title, children, choices, onAnswer }) {

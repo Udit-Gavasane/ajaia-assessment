@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPES } from '../shared/schema.js';
 import { createDocument, deleteDocument, importFile, listDocuments } from './api.js';
-import { Ask, Avatar, Logo, ROLE_LABEL, timeAgo, TypeTag } from './ui.jsx';
+import { Ask, Avatar, Extension, extensionOf, Logo, ROLE_LABEL, timeAgo } from './ui.jsx';
 
 export default function Home({ user, go, onSignOut, onSessionLost }) {
   const [lists, setLists] = useState(null);
@@ -67,7 +67,7 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
   const row = (doc) => (
     <li key={doc.id}>
       <a href={`/d/${doc.id}`} onClick={(e) => open(e, doc.id)}>
-        <span className="name"><strong>{doc.title}</strong><TypeTag type={doc.fileType} /></span>
+        <span className="name"><strong>{doc.title}</strong><Extension of={doc} /></span>
         <small>
           {doc.role !== 'owner' && `Owned by ${doc.ownerName} · `}
           {doc.changed ? 'Changed' : doc.fileType ? 'Uploaded' : 'Created'} {timeAgo(doc.updatedAt)}
@@ -112,13 +112,13 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
         </section>
       </main>
       {question?.kind === 'delete' && (
-        <Ask title={`Delete “${question.doc.title}”?`} choices={[{ value: 'delete', label: 'Delete', look: 'danger' }]} onAnswer={answer}>
+        <Ask title={`Delete “${question.doc.title}${extensionOf(question.doc)}”?`} choices={[{ value: 'delete', label: 'Delete', look: 'danger' }]} onAnswer={answer}>
           It cannot be brought back.{question.doc.shareCount > 0 && ' The people you shared it with lose it too.'}
         </Ask>
       )}
       {question?.kind === 'exists' && (
         <Ask
-          title={`You already have “${question.doc.title}.${question.doc.fileType}”`}
+          title={`You already have “${question.doc.title}${extensionOf(question.doc)}”`}
           choices={[{ value: 'replace', label: 'Replace', look: 'second' }, { value: 'copy', label: 'Keep both' }]}
           onAnswer={answer}
         >

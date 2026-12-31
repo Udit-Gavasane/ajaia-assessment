@@ -5,7 +5,7 @@ import { createDocument, openDocument, saveDocument } from './api.js';
 import { createAutosave } from './autosave.js';
 import ShareDialog from './ShareDialog.jsx';
 import Toolbar from './Toolbar.jsx';
-import { Ask, Avatar, ROLE_LABEL, TypeTag } from './ui.jsx';
+import { Ask, Avatar, Extension, extensionOf, ROLE_LABEL } from './ui.jsx';
 
 const CHECK_EVERY = 5000; // how often an open page asks for changes by others
 const STATE_LABEL = {
@@ -68,7 +68,7 @@ function OpenDocument({ first, user, go }) {
     onUpdate: () => autosave.current?.changed(),
   });
 
-  useEffect(() => { document.title = `${title || 'Untitled document'}${first.fileType ? `.${first.fileType}` : ''} · TeamDocs`; }, [title]);
+  useEffect(() => { document.title = `${title || 'Untitled document'}${extensionOf(first)} · TeamDocs`; }, [title]);
   useEffect(() => { editor.setEditable(canEdit, false); }, [editor, canEdit]);
 
   // Puts a version from the server into the editor, without making it an "undo" step.
@@ -208,26 +208,28 @@ function OpenDocument({ first, user, go }) {
       <div className="top">
       <header className="bar document">
         <button type="button" className="quiet" onClick={goHome} aria-label="Back to my documents">←<span className="wide"> Documents</span></button>
-        <input
-          ref={titleInput}
-          className="title"
-          aria-label="Document title"
-          value={title}
-          maxLength={MAX_TITLE}
-          readOnly={!canEdit}
-          onChange={(e) => setTitle(e.target.value)}
-          onBlur={() => {
-            if (!canEdit) return;
-            if (!title.trim()) setTitle(savedTitle.current);
-            else saveTitle();
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter') return;
-            e.preventDefault();
-            editor.commands.focus();
-          }}
-        />
-        <TypeTag type={first.fileType} />
+        <div className="title-box">
+          <input
+            ref={titleInput}
+            className="title"
+            aria-label="Document title"
+            value={title}
+            maxLength={MAX_TITLE}
+            readOnly={!canEdit}
+            onChange={(e) => setTitle(e.target.value)}
+            onBlur={() => {
+              if (!canEdit) return;
+              if (!title.trim()) setTitle(savedTitle.current);
+              else saveTitle();
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              editor.commands.focus();
+            }}
+          />
+          <Extension of={first} />
+        </div>
         {lastBy.id !== user.id && <span className="state wide">Last change: {lastBy.name}</span>}
         {canEdit && <span className={`state ${save.state}`} role="status">{STATE_LABEL[save.state]}</span>}
         <button type="button" className="quiet" onClick={download} aria-label="Download as Markdown" title="Download as Markdown">↓<span className="wide"> Download</span></button>
