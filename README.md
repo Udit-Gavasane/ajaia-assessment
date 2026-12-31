@@ -2,7 +2,7 @@
 
 A small document editor for teams, inspired by Google Docs: write, import a file, share it with a colleague.
 
-**Live: https://ajaia-teamdocs.onrender.com** (on a free plan: if nobody used it for a while, the first visit can take about a minute)
+**Live: https://ajaia-teamdocs.onrender.com**
 
 ## Try it
 
@@ -12,7 +12,7 @@ A small document editor for teams, inspired by Google Docs: write, import a file
 | Ben Carter | ben@example.com | Owns "Team handbook", can edit "Launch plan" |
 | Chloe Martin | chloe@example.com | Can read "Team handbook" |
 
-The demo people need no password: click one to sign in. Or create your own account with a name, an email (it can be made up) and a password. **To see sharing from both sides, open the second person in a private window** or on another device (all tabs of one browser window share one sign-in).
+The demo people need no password: click one to sign in. Or create your own account with a name, an email (it can be made up) and a password. **To see sharing from both sides, open the second person in a private window,** in another browser or on another device, because all normal tabs of one browser share one sign-in.
 
 ## Run it on your computer
 
@@ -45,7 +45,7 @@ Known limits: no typing together letter by letter, no comments, no version histo
 
 `render.yaml` describes the service for [Render](https://render.com) (free plan). It needs one setting, `DATABASE_URL`, the address of a Postgres database, for example a free one from [Supabase](https://supabase.com) (use the "Session pooler" address, because Render cannot reach the direct one). Tables and demo data are created at the first start.
 
-Free plans fall asleep. A monitor such as UptimeRobot that opens `/api/health/db` every 5 minutes keeps both the app and the database awake. That address answers only `{"ok":true}`.
+Free plans fall asleep. UptimeRobot opens `/api/health/db` every 5 minutes, which keeps both the app and the database awake. That address answers only `{"ok":true}`.
 
 ## Where things are
 
