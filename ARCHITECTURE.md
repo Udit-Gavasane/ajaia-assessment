@@ -13,7 +13,7 @@ Browser: React + TipTap editor
    |  JSON over /api, session cookie
 Server: Node.js 24 + Express        (also delivers the page)
    |  SQL
-Database: Postgres on Neon online, PGlite on a laptop and in tests
+Database: Postgres on Supabase online, PGlite on a laptop and in tests
 ```
 
 Four tables: `users`, `sessions`, `documents`, `shares`.
@@ -28,6 +28,7 @@ Four tables: `users`, `sessions`, `documents`, `shares`.
 | A version number with every save | "the last save wins" | If someone else saved first, the server refuses with "409 Conflict" and the user decides. The check is inside the SQL update, so two saves at the same moment cannot both win. |
 | Asking for changes every 5 seconds | live typing together (WebSockets and Yjs) | It covers "I see what my colleague changed" in a few lines. True live typing would have eaten the time for everything else. |
 | Hosted Postgres | an SQLite file | Render's free plan deletes local files when it sleeps. |
+| An uptime check through the server (`/api/health/db`) | giving the monitor access to the database | The monitor only learns "ok" or "not ok". It never holds a key and never sees data. |
 | PGlite on a laptop (Postgres inside Node.js) | asking reviewers to install Postgres | Same SQL everywhere, no setup, and the tests run against real Postgres behaviour. |
 | Ready-made people without passwords | a real login | The task allows it, and reviewers can test sharing in seconds. The sessions behind it are real: a random token in a cookie that scripts cannot read, stored only as a hash. |
 
@@ -48,6 +49,7 @@ Strangers get "not found" instead of "forbidden", so they cannot learn that a do
 
 - The demo sign-in is open to everybody with the link. Nothing private belongs in the demo.
 - Two people typing in the same document at the same second will meet the conflict message.
+- The connection to Supabase is encrypted, but its certificate is not verified. Adding Supabase's certificate file would close that gap.
 - An open page loads the document's row every five seconds. Fine for a team, not for thousands of people.
 - Tables are created at the start with "create if missing". A growing product needs real migrations.
 

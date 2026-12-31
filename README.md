@@ -40,7 +40,9 @@ Known limits: no typing together letter by letter, no comments, no version histo
 
 ## Put it online
 
-`render.yaml` describes the service for [Render](https://render.com) (free plan). It needs one setting, `DATABASE_URL`, the address of a Postgres database, for example a free one from [Neon](https://neon.com). Tables and demo data are created at the first start.
+`render.yaml` describes the service for [Render](https://render.com) (free plan). It needs one setting, `DATABASE_URL`, the address of a Postgres database, for example a free one from [Supabase](https://supabase.com) (use the "Session pooler" address, because Render cannot reach the direct one). Tables and demo data are created at the first start.
+
+Free plans fall asleep. A monitor such as UptimeRobot that opens `/api/health/db` every 5 minutes keeps both the app and the database awake. That address answers only `{"ok":true}`.
 
 ## Where things are
 

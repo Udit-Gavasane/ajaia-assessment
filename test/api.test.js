@@ -52,6 +52,18 @@ test('without signing in, nothing can be read', async () => {
   assert.equal((await fetch(`${base}/documents`, { headers: { cookie: 'session=made-up' } })).status, 401);
 });
 
+test('the uptime check reads the database but gives nothing away', async () => {
+  const res = await fetch(`${base}/health/db`);
+  assert.deepEqual([res.status, await res.json()], [200, { ok: true }]);
+  assert.equal((await fetch(`${base}/health/db`, { method: 'HEAD' })).status, 200);
+
+  const broken = createApp({ query: async () => { throw new Error('password=secret'); } }).listen(0);
+  await new Promise((ready) => broken.once('listening', ready));
+  const down = await fetch(`http://localhost:${broken.address().port}/api/health/db`);
+  assert.deepEqual([down.status, await down.json()], [503, { ok: false }]);
+  broken.close();
+});
+
 test('a document keeps its title and formatting', async () => {
   const asha = await signIn('asha');
   const { status, body: created } = await asha('POST', '/documents', {});

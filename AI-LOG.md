@@ -6,7 +6,7 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 
 - **Asked:** I pasted the whole task and got a plan: must-haves, what to leave out, time per step, main risk.
 - **Changed or rejected:** The first plan was too long. I wrote "stop, keep your responses, short, simple and clear, what is the plan?" and got it in five lines. I approved the scope: write, upload, share, put online. Left out: live typing together, comments, version history.
-- **Decision:** Hosted Postgres (Neon) instead of the SQLite file of my starter, because Render's free plan loses local files when it sleeps.
+- **Decision:** Hosted Postgres instead of the SQLite file of my starter, because Render's free plan loses local files when it sleeps.
 
 ## 2. Server, page and tests (pushed at 12:43 PM, 21 minutes after the start)
 
@@ -24,3 +24,8 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 - **Changed:** title, toolbar and warnings now stay visible while scrolling. Before, the conflict warning could be out of sight in a long document.
 - **Added:** download as Markdown, the one nice-to-have from the plan. A test uploads a file, downloads it again and compares both.
 - **Known and left as it is:** text that only looks like Markdown, such as a line starting with "#", is not marked as plain text in the download.
+
+## 4. Database host and uptime check
+
+- **Changed by me:** Claude proposed Neon as the database host. I chose Supabase together with UptimeRobot, and asked for a query that keeps the database awake without giving away data.
+- **Built by Claude:** `/api/health/db` runs one tiny read on the server and answers only "ok" or "not ok", also when the database reports an error. A test checks that no error text gets out. The tables are also closed for Supabase's own web address, and the connection is always encrypted.

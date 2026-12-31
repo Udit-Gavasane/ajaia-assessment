@@ -29,6 +29,13 @@ const SCHEMA = `
     PRIMARY KEY (document_id, user_id)
   );
   CREATE INDEX IF NOT EXISTS shares_user ON shares(user_id);
+
+  -- Supabase can offer every table through its own web address. With row level security on and no
+  -- rules, that way in is closed. This server owns the tables, so it is not affected.
+  ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE shares ENABLE ROW LEVEL SECURITY;
 `;
 
 // Online: a real Postgres (DATABASE_URL). On a laptop and in the tests: PGlite, the same Postgres
@@ -37,7 +44,10 @@ export async function openDb({ url, dir } = {}) {
   let db;
   if (url) {
     const { default: pg } = await import('pg');
-    const pool = new pg.Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 15_000 });
+    // Always encrypted, except on this computer. Supabase signs its certificate itself, so it is not
+    // checked against the public list. An "sslmode" in the address overrides this.
+    const ssl = ['localhost', '127.0.0.1'].includes(new URL(url).hostname) ? false : { rejectUnauthorized: false };
+    const pool = new pg.Pool({ connectionString: url, ssl, max: 5, connectionTimeoutMillis: 15_000 });
     // The hosted database closes idle connections. Without this line that would stop the server.
     pool.on('error', (err) => console.error('Idle database connection closed:', err.message));
     db = { query: (sql, params) => pool.query(sql, params), exec: (sql) => pool.query(sql), close: () => pool.end() };

@@ -37,6 +37,19 @@ export function createApp(db) {
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
 
+  // For an uptime monitor: one tiny read keeps the free database awake. The answer never holds data
+  // or error details. Render's own check stays on /api/health, so a database pause does not restart the app.
+  app.get('/api/health/db', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      await db.query('SELECT 1 FROM users LIMIT 1');
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('Database check failed:', err.message);
+      res.status(503).json({ ok: false });
+    }
+  });
+
   app.get('/api/users', async (req, res) => {
     res.json((await db.query('SELECT id, name, email FROM users ORDER BY id')).rows);
   });
