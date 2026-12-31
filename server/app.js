@@ -51,7 +51,7 @@ export function createApp(db) {
     }
   });
 
-  // Only the demo people. The emails of real accounts are never listed.
+  // For the sign-in page, open to everybody: only the demo people, never the emails of real accounts.
   app.get('/api/users', async (req, res) => {
     res.json((await db.query('SELECT id, name, email FROM users WHERE password_hash IS NULL ORDER BY id')).rows);
   });
@@ -124,6 +124,11 @@ export function createApp(db) {
   });
 
   app.get('/api/session', (req, res) => res.json(req.user));
+
+  // Everybody with an account is one team, as in an internal tool: signed-in people can find each other.
+  app.get('/api/people', async (req, res) => {
+    res.json((await db.query('SELECT id, name, email FROM users WHERE id <> $1 ORDER BY lower(name), id LIMIT 500', [req.user.id])).rows);
+  });
 
   // ---------- Access rules ----------
 

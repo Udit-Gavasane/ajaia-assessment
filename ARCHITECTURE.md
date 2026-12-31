@@ -51,7 +51,7 @@ Strangers get "not found" instead of "forbidden", so they cannot learn that a do
 ## Limits I know about
 
 - The demo people are open to everybody with the link. Nothing private belongs in their documents.
-- Emails are not confirmed, and there is no "forgot password". Only demo people are suggested when sharing, so the emails of real accounts are not shown to others.
+- Emails are not confirmed, and there is no "forgot password". Everybody with an account is one team and sees the names and emails of the others, as in an internal tool. The sign-in page shows only the demo people. A real product would need separate teams and invitations.
 - Two people typing in the same document at the same second will meet the conflict message.
 - The connection to Supabase is encrypted, but its certificate is not verified. Adding Supabase's certificate file would close that gap.
 - An open page loads the document's row every five seconds. Fine for a team, not for thousands of people.

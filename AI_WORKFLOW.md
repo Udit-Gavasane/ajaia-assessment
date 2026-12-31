@@ -26,7 +26,7 @@
 | **Test with a phone,** not only a second window | Sharing tried on two real devices |
 | **Ask when a file is uploaded twice** | Replace, keep both or cancel |
 | **No default browser menus,** "Uploaded" instead of "Changed" for a new file | A more consistent app, and a list that tells the truth |
-| **Own accounts** next to the demo people | Reviewers can use the app as themselves |
+| **Own accounts** next to the demo people, and **teammates must see each other** | Reviewers can use the app as themselves. Claude had hidden new accounts from all lists. I found that when testing and called it a flaw. |
 | **Font size, and a choice of Word, Markdown or text for the download** | The same three file types in and out |
 | **Rejected: the "TeamDocs" tag.** I had to ask what it means. | Tags only for uploaded files |
 | **Kept small:** I asked if showing who added each line was "too much for this assessment" | Only the last change shows a name |

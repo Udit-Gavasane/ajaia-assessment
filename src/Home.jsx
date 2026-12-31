@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPES } from '../shared/schema.js';
-import { createDocument, deleteDocument, importFile, listDocuments } from './api.js';
+import { createDocument, deleteDocument, importFile, listDocuments, listTeammates } from './api.js';
 import { Ask, Avatar, extensionOf, Logo, ROLE_LABEL, timeAgo, TypeTag } from './ui.jsx';
 
 export default function Home({ user, go, onSignOut, onSessionLost }) {
@@ -8,6 +8,7 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const [question, setQuestion] = useState(null); // { kind: 'delete', doc } or { kind: 'exists', file, doc }
+  const [team, setTeam] = useState([]);
   const fileInput = useRef(null);
 
   // Runs one action and shows its error, if there is one.
@@ -27,6 +28,15 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
   useEffect(() => {
     document.title = 'TeamDocs';
     run('load', load);
+    const loadTeam = () => listTeammates().then(setTeam, () => {}); // the documents matter more, so no error here
+    loadTeam();
+    // Newly shared documents and new teammates appear without loading the page again.
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      load().catch((e) => e.status === 401 && onSessionLost());
+      loadTeam();
+    }, 10_000);
+    return () => clearInterval(timer);
   }, []);
 
   function upload(event) {
@@ -110,6 +120,15 @@ export default function Home({ user, go, onSignOut, onSessionLost }) {
           {lists?.shared.length === 0 && <p className="empty">Nobody has shared a document with you yet.</p>}
           <ul className="docs">{lists?.shared.map(row)}</ul>
         </section>
+        {team.length > 0 && (
+          <section>
+            <h2>My team</h2>
+            <p className="soft">Open a document and click “Share” to give a teammate access.</p>
+            <ul className="team">
+              {team.map((p) => <li key={p.id}><Avatar name={p.name} /><span><strong>{p.name}</strong><small>{p.email}</small></span></li>)}
+            </ul>
+          </section>
+        )}
       </main>
       {question?.kind === 'delete' && (
         <Ask title={`Delete “${question.doc.title}${extensionOf(question.doc)}”?`} choices={[{ value: 'delete', label: 'Delete', look: 'danger' }]} onAnswer={answer}>

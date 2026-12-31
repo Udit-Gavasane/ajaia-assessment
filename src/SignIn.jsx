@@ -50,7 +50,7 @@ export default function SignIn({ onSignedIn }) {
             Password
             <input key={isNew ? 'new' : 'old'} name="password" type="password" required minLength={isNew ? 8 : undefined} maxLength={200} autoComplete={isNew ? 'new-password' : 'current-password'} />
           </label>
-          {isNew && <small className="soft">At least 8 characters. This is a demo: the email can be made up, and please do not use a password you use elsewhere.</small>}
+          {isNew && <small className="soft">At least 8 characters. Your teammates here will see your name and email. This is a demo, so the email can be made up. Please do not use a password you use elsewhere.</small>}
           {error && <p role="alert" className="error">{error}</p>}
           <button type="submit" disabled={busy}>{isNew ? 'Create account' : 'Sign in'}</button>
         </form>

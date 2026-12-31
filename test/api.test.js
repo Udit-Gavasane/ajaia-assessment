@@ -77,9 +77,22 @@ test('own accounts: a password is needed, and emails of real people are not list
   const listed = await (await fetch(`${base}/users`)).json();
   assert.deepEqual(listed.map((u) => u.email), ['asha@example.com', 'ben@example.com', 'chloe@example.com']);
 
+  // Signed-in teammates find each other and can share in both directions.
+  assert.equal((await fetch(`${base}/people`)).status, 401);
   const asha = await signIn('asha');
+  const seenByAsha = (await asha('GET', '/people')).body;
+  assert.deepEqual(seenByAsha.map((p) => p.name), ['Ben Carter', 'Chloe Martin', 'Dora']);
+  assert.deepEqual(Object.keys(seenByAsha[2]).sort(), ['email', 'id', 'name']);
   const { id } = (await asha('POST', '/documents', {})).body;
   assert.equal((await asha('PUT', `/documents/${id}/shares`, { email: 'dora@example.com', role: 'viewer' })).status, 200);
+
+  const cookie = created.headers.get('set-cookie').split(';')[0];
+  const asDora = async (method, path, body) => (await fetch(base + path, { method, headers: { cookie, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) })).json();
+  assert.deepEqual((await asDora('GET', '/people')).map((p) => p.name), ['Asha Patel', 'Ben Carter', 'Chloe Martin']);
+  assert.ok((await asDora('GET', '/documents')).shared.some((d) => d.id === id));
+  const hers = await asDora('POST', '/documents', { title: 'From Dora' });
+  await asDora('PUT', `/documents/${hers.id}/shares`, { email: 'asha@example.com', role: 'editor' });
+  assert.ok((await asha('GET', '/documents')).body.shared.some((d) => d.id === hers.id && d.ownerName === 'Dora'));
 
   for (let i = 0; i < 10; i += 1) await post('/session', { email: 'dora@example.com', password: 'guess' });
   assert.equal((await post('/session', { email: 'dora@example.com', password: 'long enough' })).status, 429, 'guessing is stopped');

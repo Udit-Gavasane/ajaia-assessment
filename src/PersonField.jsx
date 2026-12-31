@@ -36,7 +36,7 @@ export default function PersonField({ value, onChange, people }) {
         type="email"
         required
         value={value}
-        placeholder="name@example.com"
+        placeholder="Name or email"
         autoComplete="off"
         role="combobox"
         aria-label="Email of the person"

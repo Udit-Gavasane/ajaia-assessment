@@ -79,6 +79,11 @@ input, select { padding: 8px 10px; background: var(--paper); border: 1px solid v
 .docs a strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .docs li:hover a strong { color: var(--accent); }
 
+.team { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; max-height: 320px; margin: 10px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.team li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.team li > span:last-child { min-width: 0; }
+.team strong, .team small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team small { color: var(--soft); }
 .title-box { display: flex; align-items: center; flex: 1; min-width: 60px; }
 /* Where the browser can do it, the field is as wide as its text, so the tag follows directly. */
 @supports (field-sizing: content) { .title-box .title { flex: 0 1 auto; padding-right: 2px; field-sizing: content; } }

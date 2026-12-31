@@ -72,3 +72,11 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 - **Built:** the button now asks for the type. The same three types work for upload and download.
 - **Checked:** a test uploads a document, downloads it as Word, uploads that file again and compares both. Special cases such as unsafe links and control characters were checked with a script.
 - **After this:** no more features. The remaining time goes into the video and the hand-in.
+
+## 11. Teammates see each other
+
+- **Found by me:** "I tested create an account and then the new person is seen nowwhere, nor does he see existing teammates nor do existing teamates see him or share docs with him, this is a bug or a flaw"
+- **Reason:** Claude had left new accounts out of every list to protect their emails. Sharing worked only for somebody who knew the exact email. For a team tool that was the wrong decision.
+- **Now:** signed-in people see the whole team on the start page and when sharing. Before signing in, only the demo people are shown. The form says that teammates will see the name and email.
+- **Also:** the start page now looks for newly shared documents and new teammates every ten seconds. Before, it needed a reload.
+- **Checked:** a test for both directions: old account to new account and back. The start page was checked in the browser.
