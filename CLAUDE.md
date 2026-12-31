@@ -22,13 +22,14 @@ A starter for a timed test: a job assessment, 240 minutes. The use of AI is allo
 
 - `src/`: React page (Vite, plain CSS in `src/styles.css`). Every call to the server goes through `src/api.js`.
 - `server/app.js`: Express 5, all addresses under `/api`. Errors go out as `{ "error": "a readable sentence" }`.
-- `server/db.js`: SQLite that is built into Node.js 24. The tests use an empty database in memory.
-- The list of "items" is only an example. Replace it.
+- `server/db.js`: Postgres. Online it is Supabase (`DATABASE_URL`), on a laptop and in the tests PGlite, which needs no setup.
+- `shared/schema.js`: what a document may contain, used by the page and the server. Change it only there.
+- `ARCHITECTURE.md` explains the decisions.
 
 ## Putting it online
 
-- `render.yaml` is ready for Render (free plan). It has not been tried yet.
-- The free plan sleeps after 15 minutes without visitors, and the SQLite file is empty after that. When saved data has to last online, use a hosted PostgreSQL such as Supabase, or put example data in at every start.
+- Every push to `main` goes live on Render: https://ajaia-teamdocs.onrender.com
+- An uptime monitor opens `/api/health/db` every 5 minutes, so Render and Supabase stay awake.
 - Keys belong in `.env` and in Render's settings, never in the code.
 
 ## Keep the record
