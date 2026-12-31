@@ -77,7 +77,9 @@ input, select { padding: 8px 10px; background: var(--paper); border: 1px solid v
 .state { flex: none; font-size: 0.85rem; color: var(--soft); }
 .state.offline, .state.refused, .state.conflict { color: var(--bad); }
 
-.toolbar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; padding: 6px 12px; background: var(--paper); border-bottom: 1px solid var(--line); }
+/* Title, toolbar and warnings stay visible in a long document. */
+.top { position: sticky; top: 0; z-index: 1; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; padding: 6px 12px; background: var(--paper); border-bottom: 1px solid var(--line); }
 .toolbar button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; color: var(--ink); background: none; border-color: transparent; }
 .toolbar button:hover:not(:disabled) { background: var(--back); }
 .toolbar button[aria-pressed='true'] { color: var(--accent); background: var(--accent-soft); }

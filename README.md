@@ -1,37 +1,51 @@
-# Starter
+# TeamDocs
 
-A small full stack app: React page, Node.js server, SQLite database. Replace this text once the task is known.
+A small document editor for teams, inspired by Google Docs: write, import a file, share it with a colleague.
 
-## Run it
+## Try it
 
-Needs Node.js 24.
+| Person | Email | What they see at the start |
+|---|---|---|
+| Asha Patel | asha@example.com | Owns "Launch plan", can read "Team handbook" |
+| Ben Carter | ben@example.com | Owns "Team handbook", can edit "Launch plan" |
+| Chloe Martin | chloe@example.com | Can read "Team handbook" |
+
+There are no passwords: click a person to sign in. **To see sharing from both sides, open the second person in a private window** (all tabs of one browser window share one sign-in).
+
+## Run it on your computer
+
+Needs [Node.js 24](https://nodejs.org). No database to install, no keys.
 
 ```
 npm install
 npm run dev
 ```
 
-Open http://localhost:5180
+Open http://localhost:5180. Your data is kept in `data/pg`. Delete that folder to start again.
 
-## Check it
+| Command | What it does |
+|---|---|
+| `npm test` | All automated tests |
+| `npm run build`, then `npm start` | Page and server together on http://localhost:3180, like online |
 
-```
-npm test
-```
+## What it can do
 
-## Run it like on the web
+- **Write:** create, rename, edit and delete documents. Bold, italic, underline, strikethrough, three heading sizes, bulleted and numbered lists, quotes, undo and redo. Everything saves itself.
+- **Upload:** a **.txt, .md or .docx file up to 2 MB** becomes a new document. Headings, lists, links, bold, italic and underline are kept. Pictures are left out, and tables become plain paragraphs. Files to try are in `samples/`.
+- **Share:** the owner gives a person "Can edit" or "View only", changes it or takes it away. "My documents" and "Shared with me" are separate lists.
+- **Work together:** changes by others appear within about five seconds. If two people change the same document at once, nothing is overwritten silently: the second person can keep their text as a copy or load the newest version.
+- **Download** a document as Markdown.
 
-```
-npm run build
-npm start
-```
+Known limits: no typing together letter by letter, no comments, no version history, no real passwords.
 
-Open http://localhost:3180
+## Put it online
+
+`render.yaml` describes the service for [Render](https://render.com) (free plan). It needs one setting, `DATABASE_URL`, the address of a Postgres database, for example a free one from [Neon](https://neon.com). Tables and demo data are created at the first start.
 
 ## Where things are
 
-- `src/`: the page (React)
-- `src/api.js`: every call to the server
-- `server/app.js`: the server's addresses (Express)
-- `server/db.js`: the database (SQLite, built into Node.js)
-- `test/`: tests of the server
+- `src/`: the page (React). `EditorPage.jsx` is the editor, `autosave.js` decides when to save, `api.js` holds every call to the server.
+- `server/`: `app.js` has all addresses and the access rules, `import.js` reads files, `content.js` checks what is saved, `db.js` holds the tables.
+- `shared/schema.js`: what a document may contain, used by both the page and the server.
+- `test/`: automated tests.
+- `ARCHITECTURE.md`: how it is built and why. `AI_WORKFLOW.md` and `AI-LOG.md`: how AI was used.

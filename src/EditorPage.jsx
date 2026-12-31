@@ -166,6 +166,15 @@ function OpenDocument({ first, user, go }) {
     if (saved || window.confirm('Your last changes are not saved. Leave anyway?')) go('/');
   }
 
+  // Saves first, so the file holds what is on the screen.
+  async function download() {
+    if (canEdit && !(await autosave.current.flush())) return setError('Please wait until your changes are saved, then download again.');
+    const link = document.createElement('a');
+    link.href = `/api/documents/${id}/markdown`;
+    link.download = '';
+    link.click();
+  }
+
   async function loadTheirs() {
     try {
       const latest = await openDocument(id);
@@ -188,6 +197,7 @@ function OpenDocument({ first, user, go }) {
 
   return (
     <>
+      <div className="top">
       <header className="bar">
         <button type="button" className="quiet" onClick={goHome} aria-label="Back to my documents">←<span className="wide"> Documents</span></button>
         <input
@@ -210,6 +220,7 @@ function OpenDocument({ first, user, go }) {
           }}
         />
         {canEdit && <span className={`state ${save.state}`} role="status">{STATE_LABEL[save.state]}</span>}
+        <button type="button" className="quiet" onClick={download} aria-label="Download as Markdown" title="Download as Markdown">↓<span className="wide"> Download</span></button>
         {role === 'owner'
           ? <button type="button" onClick={() => setSharing(true)}>Share{shares.length > 0 && ` (${shares.length})`}</button>
           : <span className={`badge ${role}`}>{ROLE_LABEL[role]}<span className="wide"> · from {first.ownerName}</span></span>}
@@ -227,7 +238,8 @@ function OpenDocument({ first, user, go }) {
           <button type="button" className="second" onClick={loadTheirs}>Drop mine, load the newest</button>
         </div>
       )}
-      {notice && <p role="status" className="banner">{notice}</p>}
+      {notice && save.state !== 'conflict' && <p role="status" className="banner">{notice}</p>}
+      </div>
 
       <main className="desk"><EditorContent editor={editor} /></main>
       {sharing && <ShareDialog doc={{ id, title }} user={user} shares={shares} onShares={setShares} onClose={() => setSharing(false)} />}

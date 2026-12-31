@@ -25,7 +25,7 @@ async function signIn(name) {
   });
   assert.equal(res.status, 201);
   const cookie = res.headers.get('set-cookie').split(';')[0];
-  return async (method, path, body) => {
+  const send = async (method, path, body) => {
     const form = body instanceof FormData;
     const answer = await fetch(base + path, {
       method,
@@ -35,6 +35,8 @@ async function signIn(name) {
     const text = await answer.text();
     return { status: answer.status, body: text ? JSON.parse(text) : null };
   };
+  send.download = (path) => fetch(base + path, { headers: { cookie } });
+  return send;
 }
 
 const doc = (...content) => ({ type: 'doc', content });
@@ -148,6 +150,16 @@ test('files become editable documents', async () => {
   const json = JSON.stringify(docx.content);
   for (const type of ['heading', 'bulletList', 'orderedList', 'bold', 'italic', 'underline']) assert.ok(json.includes(`"${type}"`), type);
   assert.ok(json.includes('5,000 dollars'), 'the text inside a table is kept');
+});
+
+test('a downloaded Markdown file is the same as the uploaded one', async () => {
+  const [asha, ben] = await Promise.all(['asha', 'ben'].map(signIn));
+  const original = readFileSync('samples/meeting-notes.md', 'utf8').replaceAll('\r\n', '\n');
+  const { id } = (await upload(asha, 'notes: week 1.md', original)).body;
+  const file = await asha.download(`/documents/${id}/markdown`);
+  assert.equal(file.headers.get('content-disposition'), 'attachment; filename="notes week 1.md"');
+  assert.equal(await file.text(), original);
+  assert.equal((await ben.download(`/documents/${id}/markdown`)).status, 404, 'not for strangers');
 });
 
 test('dangerous or broken files are refused or cleaned', async () => {

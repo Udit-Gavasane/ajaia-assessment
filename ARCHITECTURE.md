@@ -1,0 +1,59 @@
+# Architecture note
+
+## What I put first
+
+1. **Nobody loses text.** An editor that loses a paragraph once is not used again. Most of the care went into saving.
+2. **Access rules that hold on the server**, not only hidden buttons.
+3. **Easy to review:** one click to sign in, two commands to run, nothing to pay or install.
+
+## How it fits together
+
+```
+Browser: React + TipTap editor
+   |  JSON over /api, session cookie
+Server: Node.js 24 + Express        (also delivers the page)
+   |  SQL
+Database: Postgres on Neon online, PGlite on a laptop and in tests
+```
+
+Four tables: `users`, `sessions`, `documents`, `shares`.
+
+## Main decisions
+
+| I chose | Instead of | Because |
+|---|---|---|
+| TipTap, a ready-made editor library | building an editor on the browser's own tools | Selection, undo, lists and pasting are hard to get right. The time was better spent on saving and sharing. |
+| Saving the text as structured JSON | saving HTML | The server can check it against the list of allowed parts. Scripts cannot get in, because the format has no place for them. |
+| One shared list of allowed parts (`shared/schema.js`) | separate rules in page and server | Page, import and save check can never disagree. |
+| A version number with every save | "the last save wins" | If someone else saved first, the server refuses with "409 Conflict" and the user decides. The check is inside the SQL update, so two saves at the same moment cannot both win. |
+| Asking for changes every 5 seconds | live typing together (WebSockets and Yjs) | It covers "I see what my colleague changed" in a few lines. True live typing would have eaten the time for everything else. |
+| Hosted Postgres | an SQLite file | Render's free plan deletes local files when it sleeps. |
+| PGlite on a laptop (Postgres inside Node.js) | asking reviewers to install Postgres | Same SQL everywhere, no setup, and the tests run against real Postgres behaviour. |
+| Ready-made people without passwords | a real login | The task allows it, and reviewers can test sharing in seconds. The sessions behind it are real: a random token in a cookie that scripts cannot read, stored only as a hash. |
+
+## Access rules
+
+Every document address goes through one function, `openDocument`, which knows the needed role.
+
+| | Read, download | Edit, rename | Share, delete |
+|---|---|---|---|
+| Owner | yes | yes | yes |
+| Can edit | yes | yes | no |
+| View only | yes | no | no |
+| Everyone else | "not found" | "not found" | "not found" |
+
+Strangers get "not found" instead of "forbidden", so they cannot learn that a document exists.
+
+## Limits I know about
+
+- The demo sign-in is open to everybody with the link. Nothing private belongs in the demo.
+- Two people typing in the same document at the same second will meet the conflict message.
+- An open page loads the document's row every five seconds. Fine for a team, not for thousands of people.
+- Tables are created at the start with "create if missing". A growing product needs real migrations.
+
+## With another 2 to 4 hours
+
+1. Live typing together with Yjs. TipTap supports it, so the editor could stay.
+2. Version history, because every save already has a number.
+3. A real sign-in, and invitations for people without an account.
+4. Browser tests that run by themselves. The page was checked by hand and with scripts in a real browser.

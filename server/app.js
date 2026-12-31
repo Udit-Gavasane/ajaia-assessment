@@ -1,13 +1,15 @@
+import { MarkdownManager } from '@tiptap/markdown';
 import express from 'express';
 import multer from 'multer';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { EMPTY_CONTENT, MAX_TITLE, MAX_UPLOAD_BYTES } from '../shared/schema.js';
+import { EMPTY_CONTENT, extensions, MAX_TITLE, MAX_UPLOAD_BYTES } from '../shared/schema.js';
 import { checkContent } from './content.js';
 import { HttpError } from './errors.js';
 import { importFile } from './import.js';
 
+const markdown = new MarkdownManager({ extensions });
 const COOKIE = 'session';
 const SESSION_DAYS = 7;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -139,6 +141,12 @@ export function createApp(db) {
     // An open page asks every few seconds. It gets the text again only if there is a newer version.
     if (Number(req.query.since) === doc.version) delete doc.content;
     res.json({ ...doc, shares: doc.role === 'owner' ? await listShares(doc.id) : [] });
+  });
+
+  app.get('/api/documents/:id/markdown', async (req, res) => {
+    const doc = await openDocument(req, 'viewer');
+    res.attachment(`${doc.title.replace(/[\\/:*?"<>|\s]+/g, ' ')}.md`).type('text/markdown');
+    res.send(`${markdown.serialize(doc.content).trim()}\n`);
   });
 
   app.patch('/api/documents/:id', async (req, res) => {

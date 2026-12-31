@@ -2,13 +2,13 @@
 
 One entry per finished step, newest at the bottom. "Claude" is Claude Code with Claude Opus 5.6, "Udit" is me.
 
-## 1. Plan (12:22 to 12:35 PM)
+## 1. Plan
 
 - **Asked:** I pasted the whole task and got a plan: must-haves, what to leave out, time per step, main risk.
 - **Changed or rejected:** The first plan was too long. I wrote "stop, keep your responses, short, simple and clear, what is the plan?" and got it in five lines. I approved the scope: write, upload, share, put online. Left out: live typing together, comments, version history.
 - **Decision:** Hosted Postgres (Neon) instead of the SQLite file of my starter, because Render's free plan loses local files when it sleeps.
 
-## 2. Server, page and tests (12:35 to 12:50 PM)
+## 2. Server, page and tests (pushed at 12:43 PM, 21 minutes after the start)
 
 - **Asked:** Build it in small steps and test each one.
 - **Built by Claude:** the server with access rules, sharing and file import, the page with the editor, a separate autosave module, 12 automated tests.
@@ -17,3 +17,10 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
   - *A new title could be lost.* It was saved only when leaving the field. Found by renaming and reloading in the browser. Now the title saves itself.
   - *Typed text could break a save.* The first version of the code that removes invalid characters would have damaged text containing the letters `\u0000`. Found while reading the code again, now covered by a test.
   - *The page could not reach the server* when `PORT` was set on the computer. Claude first blamed a slow database start, then the server's log showed the real reason. The development server now has a fixed port.
+
+## 3. Two people, phone view, Markdown download (pushed at 12:46 PM)
+
+- **Checked in a real browser:** a second user changed the open document and the change appeared by itself. Then both changed it at once: the warning came, "Keep mine as a copy" kept my text, and the other version stayed untouched. Upload through the file field, a refused .png, the view-only page and the phone size were checked too.
+- **Changed:** title, toolbar and warnings now stay visible while scrolling. Before, the conflict warning could be out of sight in a long document.
+- **Added:** download as Markdown, the one nice-to-have from the plan. A test uploads a file, downloads it again and compares both.
+- **Known and left as it is:** text that only looks like Markdown, such as a line starting with "#", is not marked as plain text in the download.
