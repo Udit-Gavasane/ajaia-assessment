@@ -34,7 +34,7 @@ Demo users: asha@example.com, ben@example.com, chloe@example.com
 
 - **Working:** everything the task asks for: create, rename, edit, format, save and reopen, upload of .txt, .md and .docx, sharing with an owner, database, live deployment.
 - **Added from the optional list:** the roles "Can edit" and "View only", and download as Word, Markdown or text.
-- **Added after my own test:** a question when a file is uploaded twice, file types in the lists, who made the last change, and own accounts with a password.
+- **Added after my own test:** a question when a file is uploaded twice, file types in the lists, who made the last change, own accounts with a password, and a team list.
 - **Partial:** working together. Changes by others appear within about five seconds, not letter by letter. If two people change a document at once, a message asks what to keep.
 - **Left out on purpose:** comments, version history, email confirmation, "forgot password", pictures and tables.
 - **Next, with another 2 to 4 hours:** live typing together, version history, email confirmation, automatic browser tests.

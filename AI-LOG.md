@@ -80,3 +80,4 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 - **Now:** signed-in people see the whole team on the start page and when sharing. Before signing in, only the demo people are shown. The form says that teammates will see the name and email.
 - **Also:** the start page now looks for newly shared documents and new teammates every ten seconds. Before, it needed a reload.
 - **Checked:** a test for both directions: old account to new account and back. The start page was checked in the browser.
+- **My last test round:** team list, sharing in both directions, view only, a real Word file, a download opened in Word, signing in again. All fine.

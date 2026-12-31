@@ -45,6 +45,6 @@ The lesson: green tests were not enough. Somebody has to use the product.
 ## 5. How the result was verified
 
 - **Correctness:** 19 automated tests. They send real requests to the server with a real Postgres engine: rights of stranger, viewer, editor and owner, two saves at once, file import and export, dangerous files, passwords.
-- **UX quality:** I went through a test list as two users, on a computer and a phone, and sent back a list of issues with screenshots. All of them were fixed or cut on purpose. Claude checked the changes in a browser, also at phone size.
+- **UX quality:** I tested in two rounds as two users, on a computer and a phone. The first round gave a list of issues with screenshots, the test of the new accounts showed that teammates could not see each other. All of it was fixed or cut on purpose. The last round, also with a real Word file and a download opened in Word, was fine. Claude checked the changes in a browser, also at phone size.
 - **Reliability:** tests for automatic saving during a lost connection and during a running save. A script with three users on the live app. A fresh copy of the project was installed and tested by following the README.
 - **Not checked:** browsers that are not based on Chrome, screen readers, unusual Word files, and many users at the same time.
