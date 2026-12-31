@@ -1,0 +1,9 @@
+# Render reads this file: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: ajaia-assessment
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health

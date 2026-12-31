@@ -1,0 +1,9 @@
+node_modules
+dist
+data
+.env
+*.log
+.idea
+ANSWER.md
+TASK.md
+START.md
