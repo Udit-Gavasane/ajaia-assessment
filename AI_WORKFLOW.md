@@ -22,7 +22,7 @@
 | **Smaller plan.** The first one was too long. | A plan in five points: write, upload, share, put online, hand in |
 | **Supabase with UptimeRobot** instead of the proposed Neon | The database and the server stay awake for reviewers |
 | **A database check that leaks nothing** | An address that answers only "ok" or "not ok", also when the database fails |
-| **A second plan.** When Supabase got stuck, I had Neon prepared at the same time. | No waiting for one provider. Supabase came up first, so Neon was not needed. |
+| **A backup.** When Supabase got stuck, I was ready to switch to Neon. | Supabase came up just before I started with Neon, so the switch was not needed. |
 | **Test with a phone,** not only a second window | Sharing tried on two real devices |
 | **Ask when a file is uploaded twice** | Replace, keep both or cancel |
 | **No default browser menus,** "Uploaded" instead of "Changed" for a new file | A more consistent app, and a list that tells the truth |

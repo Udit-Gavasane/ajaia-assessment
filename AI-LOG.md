@@ -32,7 +32,7 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 
 ## 5. Online on Render and Supabase (live at 1:19 PM)
 
-- **My decision:** the new Supabase project was stuck while Supabase had a technical problem. I wrote "let's get started with neon set up in the meantime". Supabase came up shortly after, so Neon was not needed.
+- **My decision:** the new Supabase project was stuck while Supabase had a technical problem. I wrote "let's get started with neon set up in the meantime". Supabase came up just before I started, so Neon stayed the backup.
 - **What went wrong:** the first deploy failed. I sent the log to Claude. The code was fine, but the database address was not: the server took the user name for the server name. I set a new database password with only letters and numbers and entered the address again. Then it worked.
 - **Changed because of that:** with a broken address, Node.js would have printed the whole address with the password into the log. Now the server gives a clear message without it.
 - **Checked on the live app with a script and three users:** upload of a Word file, sharing, view only, two saves at the same moment, download, no access for strangers. The test document was deleted afterwards.
