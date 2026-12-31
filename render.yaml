@@ -1,9 +1,13 @@
 # Render reads this file: New > Blueprint > pick this repository.
 services:
   - type: web
-    name: ajaia-assessment
+    name: ajaia-teamdocs
     runtime: node
     plan: free
+    region: virginia # the same region as the database
     buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Render asks for it, it never stands in the code

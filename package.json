@@ -8,14 +8,25 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "node --watch --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.js",
+    "dev:api": "node --watch --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.js 3180",
     "dev:web": "vite",
     "build": "vite build",
     "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.js",
     "test": "node --test --disable-warning=ExperimentalWarning"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@tiptap/core": "^3.35.4",
+    "@tiptap/html": "^3.35.4",
+    "@tiptap/pm": "^3.35.4",
+    "@tiptap/react": "^3.35.4",
+    "@tiptap/starter-kit": "^3.35.4",
     "express": "^5.3.0",
+    "happy-dom": "^21.0.4",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.5",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

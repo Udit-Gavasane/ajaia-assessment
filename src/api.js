@@ -1,18 +1,37 @@
 // Every call to the server goes through here, so errors always arrive as a readable message.
-async function call(path, options = {}) {
+async function call(method, path, body) {
+  const isForm = body instanceof FormData;
   let res;
   try {
-    res = await fetch(`/api${path}`, { headers: { 'Content-Type': 'application/json' }, ...options });
+    res = await fetch(`/api${path}`, {
+      method,
+      headers: isForm || body === undefined ? {} : { 'Content-Type': 'application/json' },
+      body: isForm || body === undefined ? body : JSON.stringify(body),
+    });
   } catch {
-    throw new Error('The server cannot be reached.');
+    throw new Error('The server cannot be reached.'); // no status: worth another try
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.error || 'The server did not answer as expected.');
+  if (!res.ok) throw Object.assign(new Error(data?.error || 'The server did not answer as expected.'), { status: res.status });
   return data;
 }
 
-export const listItems = () => call('/items');
-export const addItem = (title) => call('/items', { method: 'POST', body: JSON.stringify({ title }) });
-export const setDone = (id, done) => call(`/items/${id}`, { method: 'PATCH', body: JSON.stringify({ done }) });
-export const removeItem = (id) => call(`/items/${id}`, { method: 'DELETE' });
+export const listUsers = () => call('GET', '/users');
+export const currentUser = () => call('GET', '/session');
+export const signIn = (email) => call('POST', '/session', { email });
+export const signOut = () => call('DELETE', '/session');
+
+export const listDocuments = () => call('GET', '/documents');
+export const createDocument = (fields = {}) => call('POST', '/documents', fields);
+export const openDocument = (id, since) => call('GET', `/documents/${id}${since ? `?since=${since}` : ''}`);
+export const saveDocument = (id, fields) => call('PATCH', `/documents/${id}`, fields);
+export const deleteDocument = (id) => call('DELETE', `/documents/${id}`);
+export const importFile = (file) => {
+  const form = new FormData();
+  form.append('file', file);
+  return call('POST', '/documents/import', form);
+};
+
+export const share = (id, email, role) => call('PUT', `/documents/${id}/shares`, { email, role });
+export const unshare = (id, userId) => call('DELETE', `/documents/${id}/shares/${userId}`);
