@@ -2,6 +2,8 @@
 
 A small document editor for teams, inspired by Google Docs: write, import a file, share it with a colleague.
 
+**Live: https://ajaia-teamdocs.onrender.com** (on a free plan: if nobody used it for a while, the first visit can take about a minute)
+
 ## Try it
 
 | Person | Email | What they see at the start |

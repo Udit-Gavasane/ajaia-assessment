@@ -29,3 +29,9 @@ One entry per finished step, newest at the bottom. "Claude" is Claude Code with 
 
 - **Changed by me:** Claude proposed Neon as the database host. I chose Supabase together with UptimeRobot, and asked for a query that keeps the database awake without giving away data.
 - **Built by Claude:** `/api/health/db` runs one tiny read on the server and answers only "ok" or "not ok", also when the database reports an error. A test checks that no error text gets out. The tables are also closed for Supabase's own web address, and the connection is always encrypted.
+
+## 5. Online on Render and Supabase (live at 1:19 PM)
+
+- **What went wrong:** the first deploy failed. I sent the log to Claude. The code was fine, but the database address was not: the server took the user name for the server name. I set a new database password with only letters and numbers and entered the address again. Then it worked.
+- **Changed because of that:** with a broken address, Node.js would have printed the whole address with the password into the log. Now the server gives a clear message without it.
+- **Checked on the live app with a script and three users:** upload of a Word file, sharing, view only, two saves at the same moment, download, no access for strangers. The test document was deleted afterwards.

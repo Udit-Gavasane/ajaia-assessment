@@ -38,6 +38,15 @@ const SCHEMA = `
   ALTER TABLE shares ENABLE ROW LEVEL SECURITY;
 `;
 
+// Node's own error for a broken address prints the whole address, password included. This one does not.
+function hostOf(url) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    throw new Error('DATABASE_URL is not a valid address. Symbols such as / # @ in the password must be percent-encoded.');
+  }
+}
+
 // Online: a real Postgres (DATABASE_URL). On a laptop and in the tests: PGlite, the same Postgres
 // running inside Node, so nothing has to be installed. Both speak the same SQL.
 export async function openDb({ url, dir } = {}) {
@@ -46,7 +55,7 @@ export async function openDb({ url, dir } = {}) {
     const { default: pg } = await import('pg');
     // Always encrypted, except on this computer. Supabase signs its certificate itself, so it is not
     // checked against the public list. An "sslmode" in the address overrides this.
-    const ssl = ['localhost', '127.0.0.1'].includes(new URL(url).hostname) ? false : { rejectUnauthorized: false };
+    const ssl = ['localhost', '127.0.0.1'].includes(hostOf(url)) ? false : { rejectUnauthorized: false };
     const pool = new pg.Pool({ connectionString: url, ssl, max: 5, connectionTimeoutMillis: 15_000 });
     // The hosted database closes idle connections. Without this line that would stop the server.
     pool.on('error', (err) => console.error('Idle database connection closed:', err.message));
